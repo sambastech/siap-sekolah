@@ -85,12 +85,24 @@ require_cmd() {
 
 load_env_file() {
   local env_file="$1"
-  if [[ -f "$env_file" ]]; then
-    set -a
-    # shellcheck disable=SC1090
-    source "$env_file"
-    set +a
-  fi
+  [[ -f "$env_file" ]] || return 0
+  local line key val
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    [[ "$line" == *=* ]] || continue
+    key="${line%%=*}"
+    val="${line#*=}"
+    key="${key//[[:space:]]/}"
+    [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+    if [[ "$val" =~ ^\"(.*)\"$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    elif [[ "$val" =~ ^\'(.*)\'$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    fi
+    printf -v "$key" '%s' "$val"
+    export "$key"
+  done < "$env_file"
 }
 
 main() {
@@ -100,8 +112,17 @@ main() {
   load_env_file "${APP_DIR}/.env"
   load_env_file "${APP_DIR}/.env.backup"
 
+  COMPOSE_FILES="${SIAP_COMPOSE_FILES:-$COMPOSE_FILES}"
+  DB_SERVICE="${SIAP_DB_SERVICE:-$DB_SERVICE}"
   DB_NAME="${POSTGRES_DB:-$DB_NAME}"
   DB_USER="${POSTGRES_USER:-$DB_USER}"
+  STORAGE_VOLUME="${SIAP_STORAGE_VOLUME:-$STORAGE_VOLUME}"
+  SFTP_HOST="${BACKUP_SFTP_HOST:-$SFTP_HOST}"
+  SFTP_PORT="${BACKUP_SFTP_PORT:-$SFTP_PORT}"
+  SFTP_USER="${BACKUP_SFTP_USER:-$SFTP_USER}"
+  SFTP_KEY="${BACKUP_SFTP_KEY:-$SFTP_KEY}"
+  REMOTE_DIR="${BACKUP_REMOTE_DIR:-$REMOTE_DIR}"
+  ALERT_WEBHOOK_URL="${BACKUP_ALERT_WEBHOOK_URL:-$ALERT_WEBHOOK_URL}"
 
   require_cmd docker
   require_cmd sftp
