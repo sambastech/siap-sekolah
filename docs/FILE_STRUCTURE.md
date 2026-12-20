@@ -229,6 +229,7 @@ apps/api/src/
 │   │   │   │   └── website-settings.dto.ts         # Validasi input DTO (class-validator)
 │   │   │   ├── website-config.spec.ts              # Unit test
 │   │   │   ├── website-config.ts
+│   │   │   ├── website-media.service.ts            # Logika bisnis & query Prisma
 │   │   │   ├── website-settings.controller.ts      # Endpoint HTTP & guard akses
 │   │   │   ├── website-settings.module.ts          # Sub-modul NestJS
 │   │   │   └── website-settings.service.ts         # Logika bisnis & query Prisma
@@ -877,11 +878,14 @@ apps/web/src/
 │   ├── blog/                                       # Fitur frontend blog
 │   │   ├── components/                             # Komponen UI internal modul
 │   │   │   ├── community-themes-card.tsx           # Komponen UI internal
+│   │   │   ├── hero-slideshow-card.tsx             # Komponen UI internal
 │   │   │   ├── layout-wireframe.tsx                # Komponen UI internal
 │   │   │   ├── post-cover-card.tsx                 # Komponen UI internal
 │   │   │   ├── post-details-card.tsx               # Komponen UI internal
 │   │   │   ├── public-site-shell.tsx               # Komponen UI internal
 │   │   │   ├── rich-content.tsx                    # Komponen UI internal
+│   │   │   ├── school-extras-section.tsx           # Komponen UI internal
+│   │   │   ├── school-gallery-section.tsx          # Komponen UI internal
 │   │   │   ├── school-location-section.tsx         # Komponen UI internal
 │   │   │   ├── site-copyright.tsx                  # Komponen UI internal
 │   │   │   ├── site-shell-themes.tsx               # Komponen UI internal
@@ -891,11 +895,13 @@ apps/web/src/
 │   │   │   ├── website-contact-tab.tsx             # Komponen UI internal
 │   │   │   ├── website-domain-card.tsx             # Komponen UI internal
 │   │   │   ├── website-domain-help.tsx             # Komponen UI internal
+│   │   │   ├── website-gallery-tab.tsx             # Komponen UI internal
 │   │   │   ├── website-hero-tab.tsx                # Komponen UI internal
 │   │   │   ├── website-majors-tab.tsx              # Komponen UI internal
 │   │   │   ├── website-profile-tab.tsx             # Komponen UI internal
 │   │   │   └── website-theme-tab.tsx               # Komponen UI internal
 │   │   ├── home-layouts/                           # Preset tema beranda website sekolah
+│   │   │   ├── bento.tsx
 │   │   │   ├── classic.tsx
 │   │   │   ├── custom-template-utils.ts
 │   │   │   ├── custom-template.tsx
@@ -906,6 +912,7 @@ apps/web/src/
 │   │   │   ├── minimal.tsx
 │   │   │   ├── modern-split.tsx
 │   │   │   ├── nature.tsx
+│   │   │   ├── nusantara.tsx
 │   │   │   ├── playful.tsx
 │   │   │   ├── portal.tsx
 │   │   │   ├── prestige.tsx
@@ -918,6 +925,7 @@ apps/web/src/
 │   │   │   ├── post-editor-page.tsx                # Halaman rute UI
 │   │   │   ├── posts-page.tsx                      # Halaman rute UI
 │   │   │   ├── public-blog-page.tsx                # Halaman rute UI
+│   │   │   ├── public-gallery-page.tsx             # Halaman rute UI
 │   │   │   ├── public-home-page.tsx                # Halaman rute UI
 │   │   │   ├── public-post-page.tsx                # Halaman rute UI
 │   │   │   └── website-settings-page.tsx           # Halaman rute UI
