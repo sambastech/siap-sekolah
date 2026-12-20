@@ -46,15 +46,24 @@ export interface PaymentGatewayPort {
   ): VerifiedWebhookEvent;
 }
 
-export function signZenyWebhookPayload(rawBody: string | Buffer, secret: string): string {
+export function signZenyWebhookPayload(
+  rawBody: string | Buffer,
+  secret: string,
+  timestamp?: string | number,
+): string {
   const buf = typeof rawBody === 'string' ? Buffer.from(rawBody, 'utf8') : rawBody;
-  return createHmac('sha256', secret).update(buf).digest('hex');
+  const hmac = createHmac('sha256', secret);
+  if (timestamp !== undefined && String(timestamp).trim() !== '') {
+    hmac.update(`${String(timestamp).trim()}.`);
+  }
+  return hmac.update(buf).digest('hex');
 }
 
 export function verifyZenyHmacSignature(
   rawBody: string | Buffer,
   signatureHeader: string | undefined,
   secret: string,
+  timestamp?: string | number,
 ): boolean {
   if (!secret || !signatureHeader) return false;
   const normalized = signatureHeader
@@ -63,7 +72,7 @@ export function verifyZenyHmacSignature(
     .toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(normalized)) return false;
 
-  const expected = signZenyWebhookPayload(rawBody, secret).toLowerCase();
+  const expected = signZenyWebhookPayload(rawBody, secret, timestamp).toLowerCase();
   const a = Buffer.from(expected, 'utf8');
   const b = Buffer.from(normalized, 'utf8');
   return a.length === b.length && timingSafeEqual(a, b);
@@ -96,6 +105,9 @@ function numOrNull(val: unknown): number | null {
     const n = Number(val);
     return Number.isFinite(n) ? n : null;
   }
+  if (isRecord(val) && 'value' in val) {
+    return numOrNull(val.value);
+  }
   return null;
 }
 
@@ -124,12 +136,14 @@ export class ManualTransferGateway implements PaymentGatewayPort {
 
 interface ZenyCheckoutResponse {
   id?: string;
+  url?: string;
   paymentId?: string;
   paymentUrl?: string;
   checkoutUrl?: string;
   message?: string;
   data?: {
     id?: string;
+    url?: string;
     paymentId?: string;
     paymentUrl?: string;
     checkoutUrl?: string;
@@ -157,7 +171,8 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       );
     }
 
-    const res = await fetch('https://api.zeny.id/api/merchant/v1/payments', {
+    const baseUrl = (env.ZENY_API_BASE_URL || 'https://api.usezeny.com').replace(/\/+$/, '');
+    const res = await fetch(`${baseUrl}/api/merchant/v1/payment-links`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${secretKey}`,
@@ -165,13 +180,15 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
         'Idempotency-Key': `inv-${invoice.id}`,
       },
       body: JSON.stringify({
-        referenceId: invoice.id,
-        invoiceNumber: invoice.invoiceNumber,
-        amount: Math.round(invoice.totalAmount),
-        currency: 'IDR',
-        customerName: invoice.schoolName,
-        customerEmail: invoice.picEmail ?? undefined,
-        customerPhone: invoice.picPhone ?? undefined,
+        name: `Tagihan ${invoice.invoiceNumber} - ${invoice.schoolName}`.slice(0, 120),
+        reference: invoice.id,
+        description: `Langganan SIAP Sekolah (${invoice.invoiceNumber})`,
+        amount: {
+          value: String(Math.round(invoice.totalAmount)),
+          currency: 'IDR',
+        },
+        instruments: [],
+        maxPayments: 1,
         expiresAt: invoice.dueDate.toISOString(),
       }),
       signal: AbortSignal.timeout(15_000),
@@ -185,7 +202,7 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
     return {
       provider: 'ZENY',
       externalPaymentId: strOrNull(payload.id ?? payload.paymentId),
-      paymentUrl: strOrNull(payload.paymentUrl ?? payload.checkoutUrl),
+      paymentUrl: strOrNull(payload.url ?? payload.paymentUrl ?? payload.checkoutUrl),
     };
   }
 
@@ -201,12 +218,27 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       throw new UnauthorizedException('ZENY_WEBHOOK_SECRET belum dikonfigurasi');
     }
 
-    const sig = getHeaderCaseInsensitive(headers, [
+    const officialSig = getHeaderCaseInsensitive(headers, ['webhook-signature']);
+    const timestampHeader = getHeaderCaseInsensitive(headers, ['webhook-timestamp']);
+    const legacySig = getHeaderCaseInsensitive(headers, [
       'x-zeny-signature',
       'x-webhook-signature',
       'x-signature',
     ]);
-    if (!verifyZenyHmacSignature(rawBody, sig, secret)) {
+
+    if (officialSig !== undefined) {
+      const tsNum = Number(timestampHeader);
+      if (
+        !timestampHeader ||
+        !Number.isFinite(tsNum) ||
+        Math.abs(Date.now() / 1000 - tsNum) > 300
+      ) {
+        throw new UnauthorizedException('Webhook-Timestamp Zeny tidak valid atau kedaluwarsa');
+      }
+      if (!verifyZenyHmacSignature(rawBody, officialSig, secret, timestampHeader)) {
+        throw new UnauthorizedException('Tanda tangan HMAC webhook Zeny tidak valid');
+      }
+    } else if (!verifyZenyHmacSignature(rawBody, legacySig, secret)) {
       throw new UnauthorizedException('Tanda tangan HMAC webhook Zeny tidak valid');
     }
 
@@ -221,9 +253,20 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       throw new BadRequestException('Payload webhook Zeny harus berupa objek JSON');
     }
 
-    const data = isRecord(parsed.data) ? parsed.data : parsed;
-    const externalEventId = strOrNull(parsed.id ?? parsed.eventId ?? parsed.externalEventId);
-    const eventType = strOrNull(parsed.event ?? parsed.eventType ?? parsed.type);
+    const dataNode = isRecord(parsed.data) ? parsed.data : parsed;
+    const obj = isRecord(dataNode.object) ? dataNode.object : dataNode;
+    const externalEventId = strOrNull(
+      parsed.id ??
+        parsed.eventId ??
+        parsed.externalEventId ??
+        getHeaderCaseInsensitive(headers, ['webhook-id']),
+    );
+    const eventType = strOrNull(
+      parsed.type ??
+        parsed.event ??
+        parsed.eventType ??
+        getHeaderCaseInsensitive(headers, ['webhook-event']),
+    );
     if (!externalEventId || !eventType) {
       throw new BadRequestException('Webhook Zeny wajib menyertakan id event dan tipe event');
     }
@@ -232,11 +275,14 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       provider: 'ZENY',
       externalEventId,
       eventType,
-      invoiceId: strOrNull(data.invoiceId ?? data.referenceId ?? data.merchantOrderId),
-      externalPaymentId: strOrNull(data.paymentId ?? data.externalPaymentId ?? data.transactionId),
-      amount: numOrNull(data.amount ?? data.paidAmount ?? data.totalAmount),
-      paymentMethod: strOrNull(data.paymentMethod ?? data.channel) ?? 'ZENY',
-      paidAt: dateOrNull(data.paidAt ?? parsed.timestamp),
+      invoiceId: strOrNull(obj.reference ?? obj.invoiceId ?? obj.referenceId ?? obj.merchantOrderId),
+      externalPaymentId: strOrNull(
+        obj.id ?? obj.paymentId ?? obj.externalPaymentId ?? obj.transactionId,
+      ),
+      amount: numOrNull(obj.amountReceived ?? obj.amount ?? obj.paidAmount ?? obj.totalAmount),
+      paymentMethod:
+        strOrNull(obj.instrument ?? obj.paymentMethod ?? obj.channel) ?? 'ZENY',
+      paidAt: dateOrNull(obj.paidAt ?? parsed.createdAt ?? parsed.timestamp),
       rawPayload: parsed,
     };
   }

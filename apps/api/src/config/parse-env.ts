@@ -24,6 +24,7 @@ const envSchema = z.object({
     .default(DEFAULT_DEV_ENC_KEY),
   SUPERADMIN_IP_ALLOWLIST: z.string().optional().default(''),
   FONNTE_TOKEN: z.string().trim().optional().default(''),
+  ZENY_API_BASE_URL: z.string().trim().optional().default('https://api.usezeny.com'),
   ZENY_SECRET_KEY: z.string().trim().optional().default(''),
   ZENY_WEBHOOK_SECRET: z.string().trim().optional().default(''),
   SELF_HOSTED: z

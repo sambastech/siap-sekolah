@@ -35,8 +35,10 @@ jobs:
 
     env:
       NODE_ENV: test
+      NODE_OPTIONS: --max-old-space-size=6144
       DATABASE_URL: postgresql://siap_app:siap_app_ci_password@localhost:5432/siap_sekolah_test?schema=public
       DATABASE_URL_TEST: postgresql://siap_app:siap_app_ci_password@localhost:5432/siap_sekolah_test?schema=public
+      DATABASE_URL_TEST_ADMIN: postgresql://siap_migrate:siap_migrate_ci_password@localhost:5432/siap_sekolah_test?schema=public
       MIGRATION_DATABASE_URL: postgresql://siap_migrate:siap_migrate_ci_password@localhost:5432/siap_sekolah_test?schema=public
       MIGRATION_DATABASE_URL_TEST: postgresql://siap_migrate:siap_migrate_ci_password@localhost:5432/siap_sekolah_test?schema=public
       SUPERADMIN_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

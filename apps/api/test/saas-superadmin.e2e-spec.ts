@@ -324,23 +324,35 @@ describe('SIAP Sekolah SaaS & Super Admin Control Plane (e2e)', () => {
         .send(wrongAmtPayload)
         .expect(400);
 
-      // 3. Valid signature + exact amount -> 200 PAID + subscription ACTIVE
+      // 3. Official Zeny format: Webhook-Signature + Webhook-Timestamp + data.object.amount.value -> 200 PAID
       const goodPayload = JSON.stringify({
         id: 'evt_zeny_ok_001',
-        event: 'payment.paid',
+        object: 'event',
+        type: 'payment.paid',
+        apiVersion: 'v1',
+        mode: 'test',
         data: {
-          invoiceId: invId,
-          paymentId: 'pay_zeny_001',
-          amount: 250000,
-          paymentMethod: 'QRIS',
-          paidAt: new Date().toISOString(),
+          object: {
+            id: 'pay_zeny_001',
+            object: 'payment',
+            reference: invId,
+            amount: { value: '250000.00', currency: 'IDR' },
+            amountReceived: { value: '250000.00', currency: 'IDR' },
+            status: 'paid',
+            instrument: 'QRIS',
+            paidAt: new Date().toISOString(),
+          },
         },
       });
-      const goodSig = signZenyWebhookPayload(goodPayload, webhookSecret);
+      const ts = String(Math.floor(Date.now() / 1000));
+      const goodSig = `sha256=${signZenyWebhookPayload(goodPayload, webhookSecret, ts)}`;
       const okRes = await request(httpOf(app))
         .post('/api/webhooks/zeny')
         .set('Content-Type', 'application/json')
-        .set('x-zeny-signature', goodSig)
+        .set('Webhook-Timestamp', ts)
+        .set('Webhook-Signature', goodSig)
+        .set('Webhook-Id', 'evt_zeny_ok_001')
+        .set('Webhook-Event', 'payment.paid')
         .send(goodPayload)
         .expect(200);
       expect(okRes.body).toMatchObject({ ok: true, invoiceId: invId, status: 'PAID' });
@@ -349,7 +361,8 @@ describe('SIAP Sekolah SaaS & Super Admin Control Plane (e2e)', () => {
       const dupRes = await request(httpOf(app))
         .post('/api/webhooks/zeny')
         .set('Content-Type', 'application/json')
-        .set('x-zeny-signature', goodSig)
+        .set('Webhook-Timestamp', ts)
+        .set('Webhook-Signature', goodSig)
         .send(goodPayload)
         .expect(200);
       expect(dupRes.body).toMatchObject({ ok: true, duplicate: true });
