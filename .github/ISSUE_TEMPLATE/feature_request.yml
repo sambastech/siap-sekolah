@@ -1,0 +1,40 @@
+name: Usulan Fitur / Diskusi Perubahan
+description: Usulkan fitur baru, peningkatan modul, atau diskusikan perubahan arsitektur / skema database
+title: '[Fitur]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gunakan formulir ini untuk mengusulkan fitur baru atau berdiskusi sebelum membuat Pull Request besar / perubahan skema database.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah / Kebutuhan Sekolah
+      description: Jelaskan masalah nyata di sekolah atau kendala yang ingin diselesaikan.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Usulan Solusi
+      description: Jelaskan gambaran fitur atau perubahan yang Anda bayangkan.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Cakupan Perubahan (bila Anda berencana mengirim PR)
+      options:
+        - label: Memerlukan perubahan skema database (`schema.prisma` / migrasi)
+        - label: Menambah modul atau izin (*permission*) baru
+        - label: Saya bersedia mengerjakan PR jika usulan ini disetujui
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Referensi / Regulasi Terkait (Opsional)
+      description: Tautan regulasi Kemendikdasmen/Kemenag, contoh format resmi, atau konteks tambahan.

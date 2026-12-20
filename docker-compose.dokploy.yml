@@ -1,0 +1,24 @@
+services:
+  api:
+    volumes:
+      - api_storage:/app/apps/api/storage
+    environment:
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      SELF_HOSTED: 'false'
+
+  web:
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      SELF_HOSTED: 'false'
+    networks:
+      app_net: {}
+      dokploy-network:
+        aliases:
+          - siap-sekolah-web
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  api_storage:

@@ -1,0 +1,99 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks:
+      - app_net
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-siap_migrate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi}
+      POSTGRES_DB: ${POSTGRES_DB:-siap_sekolah}
+      SIAP_APP_PASSWORD: ${SIAP_APP_PASSWORD:?SIAP_APP_PASSWORD wajib diisi}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/db/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    networks:
+      - app_net
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - api_storage:/app/apps/api/storage
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+      DATABASE_URL: postgresql://siap_app:${SIAP_APP_PASSWORD}@db:5432/${POSTGRES_DB:-siap_sekolah}?schema=public
+      MIGRATION_DATABASE_URL: postgresql://${POSTGRES_USER:-siap_migrate}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-siap_sekolah}?schema=public
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      APP_BRAND_NAME: ${APP_BRAND_NAME:-SIAP Sekolah}
+      APP_BRAND_FULL_NAME: ${APP_BRAND_FULL_NAME:-SIAP (Sistem Informasi Akademik Portal) Sekolah}
+      APP_COMPANY_NAME: ${APP_COMPANY_NAME:-Sambastech}
+      SUPPORT_WA_NUMBER: ${SUPPORT_WA_NUMBER:-6285156547056}
+      SOURCE_REPO_URL: ${SOURCE_REPO_URL:-https://github.com/sambastech/siap-sekolah}
+      SUPERADMIN_PATH: ${SUPERADMIN_PATH:?SUPERADMIN_PATH wajib diisi}
+      SUPERADMIN_ENCRYPTION_KEY: ${SUPERADMIN_ENCRYPTION_KEY:?SUPERADMIN_ENCRYPTION_KEY wajib diisi (64 hex chars)}
+      SUPERADMIN_IP_ALLOWLIST: ${SUPERADMIN_IP_ALLOWLIST:-}
+      FONNTE_TOKEN: ${FONNTE_TOKEN:-}
+      ZENY_SECRET_KEY: ${ZENY_SECRET_KEY:-}
+      ZENY_WEBHOOK_SECRET: ${ZENY_WEBHOOK_SECRET:-}
+      SELF_HOSTED: 'false'
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SCHOOL_SLUG: ${DEMO_SCHOOL_SLUG:-demo}
+      DEMO_RESET_INTERVAL_HOURS: ${DEMO_RESET_INTERVAL_HOURS:-24}
+      DEMO_SEED: ${DEMO_SEED:-false}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      GEOIP_AUTO_UPDATE: ${GEOIP_AUTO_UPDATE:-true}
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(\"http://127.0.0.1:4000/api/health\").then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    networks:
+      - app_net
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      APP_BRAND_NAME: ${APP_BRAND_NAME:-SIAP Sekolah}
+      APP_BRAND_FULL_NAME: ${APP_BRAND_FULL_NAME:-SIAP (Sistem Informasi Akademik Portal) Sekolah}
+      APP_COMPANY_NAME: ${APP_COMPANY_NAME:-Sambastech}
+      SUPPORT_WA_NUMBER: ${SUPPORT_WA_NUMBER:-6285156547056}
+      SOURCE_REPO_URL: ${SOURCE_REPO_URL:-https://github.com/sambastech/siap-sekolah}
+      SELF_HOSTED: 'false'
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SCHOOL_SLUG: ${DEMO_SCHOOL_SLUG:-demo}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@demo.siap.local}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-Demo12345!}
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  app_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  api_storage:

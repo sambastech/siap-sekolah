@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /app/
+Disallow: /login
+Disallow: /portal/
+
+Sitemap: https://siakad.sambastech.web.id/sitemap.xml

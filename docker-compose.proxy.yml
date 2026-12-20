@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN wajib diisi}
+      SELF_HOSTED: 'true'
+
+  web:
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN wajib diisi}
+      SELF_HOSTED: 'true'
+    ports:
+      - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80'

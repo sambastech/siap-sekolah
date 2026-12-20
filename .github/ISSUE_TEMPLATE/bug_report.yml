@@ -1,0 +1,66 @@
+name: Laporan Bug
+description: Laporkan kesalahan atau perilaku aplikasi yang tidak sesuai harapan
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih telah melaporkan bug!
+        **Penting:** Jangan unggah data pribadi asli siswa/guru atau kredensial ke Issue publik. Jika ini celah keamanan, laporkan secara privat melalui tab **Security**.
+
+  - type: input
+    id: module
+    attributes:
+      label: Modul / Halaman Terkait
+      description: Bagian aplikasi tempat masalah terjadi
+      placeholder: 'Contoh: Keuangan (Tagihan), Absensi, Portal Siswa, Installer VPS'
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Masalah
+      description: Jelaskan secara singkat dan jelas apa yang terjadi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+      description: Urutan langkah untuk memunculkan bug ini kembali.
+      value: |
+        1. Buka halaman '...'
+        2. Klik tombol '...'
+        3. Isi data '...'
+        4. Terjadi error '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Perilaku yang Diharapkan
+      description: Apa yang seharusnya terjadi?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Cara Pemasangan
+      options:
+        - SIAP Sekolah Cloud SaaS (siakad.sambastech.web.id)
+        - Self-host Docker / Dokploy / Reverse Proxy
+        - Pengembangan lokal (pnpm dev)
+        - Lainnya
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Tangkapan Layar / Log Error (Opsional)
+      description: Tempel pesan error atau screenshot (pastikan tidak memuat data asli/rahasia).

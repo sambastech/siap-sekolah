@@ -1,0 +1,44 @@
+name: Update Structure Doc
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/src/**'
+      - 'apps/web/src/**'
+      - 'docker/**'
+      - 'deploy/**'
+      - 'scripts/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: structure-doc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Regenerate docs/FILE_STRUCTURE.md
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Generate structure doc
+        run: node scripts/generate-structure-doc.mjs
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet docs/FILE_STRUCTURE.md; then
+            echo "Tidak ada perubahan struktur."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/FILE_STRUCTURE.md
+          git commit -m "docs: perbarui struktur folder otomatis [skip ci]"
+          git push origin HEAD:main

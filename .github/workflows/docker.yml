@@ -1,0 +1,150 @@
+name: Docker Images
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & push ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api
+            dockerfile: docker/api.Dockerfile
+            image: ghcr.io/sambastech/siap-sekolah-api
+          - service: web
+            dockerfile: docker/web.Dockerfile
+            image: ghcr.io/sambastech/siap-sekolah-web
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify version sync and release tag
+        run: node scripts/check-version.mjs
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ matrix.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const tag = process.env.TAG;
+          const repo = process.env.REPO;
+          const version = tag.replace(/^v/, '');
+          const isPrerelease = version.includes('-');
+          const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+          const sections = changelog.split(/\r?\n(?=## \[)/);
+          const section = sections.find((s) => s.startsWith(`## [${version}]`));
+          const body = section
+            ? section.replace(/^## \[[^\n]*\r?\n/, '').trim()
+            : `Rilis SIAP Sekolah versi ${tag}.`;
+
+          const parts = [];
+          if (isPrerelease) {
+            parts.push(
+              `> [!NOTE]\n> Ini adalah rilis pra-stabil **SIAP Sekolah** (\`${tag}\`).`,
+            );
+          }
+          parts.push(`## Sorotan Utama\n\n${body}`);
+          parts.push(
+            [
+              '---',
+              '',
+              '## Deploy & Pembaruan (Docker Compose / Dokploy)',
+              '',
+              '```bash',
+              'docker compose -f docker-compose.prod.yml -f docker-compose.dokploy.yml up -d --build',
+              '```',
+              '',
+              '---',
+              '',
+              `**Tautan:** [Panduan Deploy](https://github.com/${repo}/blob/main/docs/DEPLOY.md) · [Catatan Versi Lengkap](https://github.com/${repo}/blob/main/CHANGELOG.md) · [Laporkan Masalah](https://github.com/${repo}/issues)`,
+            ].join('\n'),
+          );
+
+          fs.writeFileSync('/tmp/release-notes.md', `${parts.join('\n\n')}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `prerelease=${isPrerelease}\n`);
+          EOF
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ steps.notes.outputs.prerelease }}
+        run: |
+          TITLE="SIAP Sekolah $TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release edit "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md --prerelease
+            else
+              gh release edit "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md --prerelease=false
+            fi
+          else
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release create "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md --prerelease
+            else
+              gh release create "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md
+            fi
+          fi

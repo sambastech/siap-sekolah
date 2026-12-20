@@ -1,0 +1,16 @@
+SIAP (Sistem Informasi Akademik Portal) Sekolah
+Copyright (c) 2026 Sambastech (https://github.com/sambastech/siap-sekolah)
+
+This software is a modified derivative of SIMSchool (https://github.com/bozid95/simschool-id),
+licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+In compliance with GNU AGPL-3.0 Section 13 (Remote Network Interaction), the complete
+corresponding source code of this modified version is publicly available at:
+https://github.com/sambastech/siap-sekolah
+
+The "SIMSchool" trademark and logo are NOT used in this project. All product branding,
+visual design, SaaS multi-tenant control plane, PostgreSQL Row-Level Security layer,
+and Super Admin features belong to SIAP Sekolah by Sambastech and are released under
+the same GNU AGPL-3.0 license.
+
+IP Geolocation data (optional): DB-IP IP to City Lite (CC BY 4.0, https://db-ip.com).
