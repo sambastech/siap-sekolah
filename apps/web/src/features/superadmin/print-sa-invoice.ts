@@ -120,6 +120,18 @@ export function printSaInvoice(invoice: SaInvoiceDetail): void {
       <span class="num">${escapeHtml(formatRupiah(totalAmount))}</span>
     </div>
 
+    ${
+      invoice.status === 'UNPAID' && invoice.paymentUrl
+        ? `<div class="summary-box" style="margin-bottom:12px;border-color:#c7d2fe;background:#eef2ff;">
+      <small style="text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;color:#4338ca;">Pembayaran Online Instan (QRIS / Virtual Account / E-Wallet — Zeny)</small>
+      <div style="font-size:12px;color:#312e81;margin-bottom:4px;">Bayar cepat tanpa perlu konfirmasi manual melalui tautan resmi berikut:</div>
+      <div style="font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all;">
+        <a href="${escapeHtml(invoice.paymentUrl)}" style="color:#3730a3;font-weight:700;text-decoration:underline;">${escapeHtml(invoice.paymentUrl)}</a>
+      </div>
+    </div>`
+        : ''
+    }
+
     <div class="summary-box" style="margin-bottom:16px;">
       <small style="text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Informasi Pembayaran Transfer Bank</small>
       <div><strong>${escapeHtml(info.bankName)}</strong></div>

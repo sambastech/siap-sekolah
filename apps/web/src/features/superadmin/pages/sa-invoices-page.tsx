@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Ban, BellRing, CheckCircle2, Plus, Printer, Search } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ban, BellRing, CheckCircle2, Copy, Link2, Plus, Printer, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -59,8 +59,10 @@ export function SaInvoicesPage({ saPath }: { saPath: string }) {
     totalAmount: number;
   } | null>(null);
   const [voidTarget, setVoidTarget] = useState<{ id: string; invoiceNumber: string } | null>(null);
+  const qc = useQueryClient();
   const [printingId, setPrintingId] = useState<string | null>(null);
   const [remindingId, setRemindingId] = useState<string | null>(null);
+  const [linkingId, setLinkingId] = useState<string | null>(null);
 
   const invoicesQuery = useQuery({
     queryKey: ['sa', saPath, 'invoices', { status, search, page }],
@@ -101,6 +103,45 @@ export function SaInvoicesPage({ saPath }: { saPath: string }) {
     onError: (err) => toast.error(errorText(err, 'Gagal mengirim pengingat WhatsApp')),
     onSettled: () => setRemindingId(null),
   });
+
+  const paymentLinkMutation = useMutation({
+    mutationFn: (id: string) => {
+      setLinkingId(id);
+      return saApi.post<{ paymentUrl: string; reused: boolean }>(
+        saPath,
+        `/invoices/${id}/payment-link`,
+      );
+    },
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: ['sa', saPath, 'invoices'] });
+      void navigator.clipboard?.writeText(res.paymentUrl).catch(() => undefined);
+      toast.success(
+        res.reused ? 'Link Zeny disalin ke clipboard' : 'Link pembayaran Zeny dibuat & disalin',
+        {
+          action: {
+            label: 'Buka',
+            onClick: () => window.open(res.paymentUrl, '_blank', 'noopener,noreferrer'),
+          },
+        },
+      );
+    },
+    onError: (err) => toast.error(errorText(err, 'Gagal membuat link pembayaran Zeny')),
+    onSettled: () => setLinkingId(null),
+  });
+
+  const handlePaymentLink = (inv: SaInvoiceRow) => {
+    if (inv.paymentUrl) {
+      void navigator.clipboard?.writeText(inv.paymentUrl).catch(() => undefined);
+      toast.success('Link pembayaran Zeny disalin ke clipboard', {
+        action: {
+          label: 'Buka',
+          onClick: () => window.open(inv.paymentUrl!, '_blank', 'noopener,noreferrer'),
+        },
+      });
+      return;
+    }
+    paymentLinkMutation.mutate(inv.id);
+  };
 
   const handlePrint = async (id: string) => {
     setPrintingId(id);
@@ -265,6 +306,30 @@ export function SaInvoicesPage({ saPath }: { saPath: string }) {
                             </Button>
                             {inv.status === 'UNPAID' && (
                               <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                                  disabled={paymentLinkMutation.isPending && linkingId === inv.id}
+                                  onClick={() => handlePaymentLink(inv)}
+                                  title={
+                                    inv.paymentUrl
+                                      ? 'Salin link pembayaran online Zeny'
+                                      : 'Buat link pembayaran online Zeny'
+                                  }
+                                >
+                                  {inv.paymentUrl ? (
+                                    <>
+                                      <Copy className="size-3.5" />
+                                      Salin Link
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Link2 className="size-3.5" />
+                                      Link Zeny
+                                    </>
+                                  )}
+                                </Button>
                                 <Button
                                   size="sm"
                                   className="bg-emerald-600 text-white hover:bg-emerald-700"

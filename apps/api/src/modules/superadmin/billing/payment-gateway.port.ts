@@ -171,7 +171,13 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       );
     }
 
-    const baseUrl = (env.ZENY_API_BASE_URL || 'https://api.usezeny.com').replace(/\/+$/, '');
+    const baseUrl = (env.ZENY_API_BASE_URL || 'https://api.usezeny.com')
+      .replace(/\/+$/, '')
+      .replace(/\/api\/merchant\/v1$/i, '');
+    const expiresAt =
+      invoice.dueDate.getTime() > Date.now() + 5 * 60 * 1000
+        ? invoice.dueDate
+        : new Date(Date.now() + 24 * 60 * 60 * 1000);
     const res = await fetch(`${baseUrl}/api/merchant/v1/payment-links`, {
       method: 'POST',
       headers: {
@@ -189,7 +195,7 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
         },
         instruments: [],
         maxPayments: 1,
-        expiresAt: invoice.dueDate.toISOString(),
+        expiresAt: expiresAt.toISOString(),
       }),
       signal: AbortSignal.timeout(15_000),
     });
@@ -275,13 +281,14 @@ export class ZenyPaymentGateway implements PaymentGatewayPort {
       provider: 'ZENY',
       externalEventId,
       eventType,
-      invoiceId: strOrNull(obj.reference ?? obj.invoiceId ?? obj.referenceId ?? obj.merchantOrderId),
+      invoiceId: strOrNull(
+        obj.reference ?? obj.invoiceId ?? obj.referenceId ?? obj.merchantOrderId,
+      ),
       externalPaymentId: strOrNull(
         obj.id ?? obj.paymentId ?? obj.externalPaymentId ?? obj.transactionId,
       ),
       amount: numOrNull(obj.amountReceived ?? obj.amount ?? obj.paidAmount ?? obj.totalAmount),
-      paymentMethod:
-        strOrNull(obj.instrument ?? obj.paymentMethod ?? obj.channel) ?? 'ZENY',
+      paymentMethod: strOrNull(obj.instrument ?? obj.paymentMethod ?? obj.channel) ?? 'ZENY',
       paidAt: dateOrNull(obj.paidAt ?? parsed.createdAt ?? parsed.timestamp),
       rawPayload: parsed,
     };

@@ -151,6 +151,7 @@ describe('SaBillingService (idempotency & atomic markPaid)', () => {
         findUnique: jest.fn<(...a: unknown[]) => Promise<unknown>>(),
         findFirst: jest.fn<(...a: unknown[]) => Promise<unknown>>(),
         create: jest.fn<(...a: unknown[]) => Promise<unknown>>(),
+        update: jest.fn<(...a: unknown[]) => Promise<unknown>>(),
       },
       $transaction: jest.fn(async (cb: (client: typeof tx) => Promise<unknown>) => cb(tx)),
     };
@@ -167,14 +168,18 @@ describe('SaBillingService (idempotency & atomic markPaid)', () => {
         .fn<(schoolId: string) => Promise<void>>()
         .mockResolvedValue(undefined),
     };
+    const zenyGateway = {
+      provider: 'ZENY' as const,
+      createCheckout: jest.fn<(...a: unknown[]) => Promise<unknown>>(),
+    };
     const service = new SaBillingService(
       prisma as unknown as PrismaService,
       saAudit as unknown as SaAuditService,
       waOutbox as unknown as WaOutboxService,
       syncService as unknown as SaSubscriptionSyncService,
-      new ZenyPaymentGateway(),
+      zenyGateway as unknown as ZenyPaymentGateway,
     );
-    return { service, prisma, tx, saAudit, waOutbox, syncService };
+    return { service, prisma, tx, saAudit, waOutbox, syncService, zenyGateway };
   }
 
   it('createInvoice returns existing invoice on duplicate idempotencyKey', async () => {
@@ -291,5 +296,77 @@ describe('SaBillingService (idempotency & atomic markPaid)', () => {
       data: { status: 'ACTIVE', suspendedReason: null, suspendedAt: null },
     });
     expect(syncService.syncSchoolModules).toHaveBeenCalledWith('school-9');
+  });
+
+  it('createPaymentLink creates Zeny link once and reuses existing link idempotently', async () => {
+    const { service, prisma, saAudit, zenyGateway } = buildMocks();
+    const dueDate = new Date('2027-01-10T00:00:00.000Z');
+    prisma.saasInvoice.findUnique.mockResolvedValueOnce({
+      id: 'inv-z1',
+      schoolId: 'school-1',
+      invoiceNumber: 'INV-202612-0010',
+      status: 'UNPAID',
+      totalAmount: 550_000,
+      dueDate,
+      paymentProvider: 'MANUAL',
+      externalPaymentId: null,
+      paymentUrl: null,
+      school: { name: 'SD Pusaka Nusantara', picEmail: 'pic@school.id', picPhone: '0812' },
+    });
+    zenyGateway.createCheckout.mockResolvedValueOnce({
+      provider: 'ZENY',
+      externalPaymentId: 'pl_test_123',
+      paymentUrl: 'https://pay.usezeny.com/pl_test_123',
+    });
+    prisma.saasInvoice.update.mockResolvedValueOnce({
+      id: 'inv-z1',
+      invoiceNumber: 'INV-202612-0010',
+      paymentProvider: 'ZENY',
+      externalPaymentId: 'pl_test_123',
+      paymentUrl: 'https://pay.usezeny.com/pl_test_123',
+    });
+
+    const created = await service.createPaymentLink('inv-z1', 'sa-1');
+    expect(created).toEqual({
+      id: 'inv-z1',
+      invoiceNumber: 'INV-202612-0010',
+      paymentProvider: 'ZENY',
+      externalPaymentId: 'pl_test_123',
+      paymentUrl: 'https://pay.usezeny.com/pl_test_123',
+      reused: false,
+    });
+    expect(saAudit.log).toHaveBeenCalledTimes(1);
+
+    prisma.saasInvoice.findUnique.mockResolvedValueOnce({
+      id: 'inv-z1',
+      schoolId: 'school-1',
+      invoiceNumber: 'INV-202612-0010',
+      status: 'UNPAID',
+      totalAmount: 550_000,
+      dueDate,
+      paymentProvider: 'ZENY',
+      externalPaymentId: 'pl_test_123',
+      paymentUrl: 'https://pay.usezeny.com/pl_test_123',
+      school: { name: 'SD Pusaka Nusantara', picEmail: 'pic@school.id', picPhone: '0812' },
+    });
+    const reused = await service.createPaymentLink('inv-z1', 'sa-1');
+    expect(reused.reused).toBe(true);
+    expect(zenyGateway.createCheckout).toHaveBeenCalledTimes(1);
+
+    prisma.saasInvoice.findUnique.mockResolvedValueOnce({
+      id: 'inv-paid',
+      schoolId: 'school-1',
+      invoiceNumber: 'INV-202612-0011',
+      status: 'PAID',
+      totalAmount: 550_000,
+      dueDate,
+      paymentProvider: 'ZENY',
+      externalPaymentId: null,
+      paymentUrl: null,
+      school: { name: 'SD Pusaka Nusantara', picEmail: null, picPhone: null },
+    });
+    await expect(service.createPaymentLink('inv-paid', 'sa-1')).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });

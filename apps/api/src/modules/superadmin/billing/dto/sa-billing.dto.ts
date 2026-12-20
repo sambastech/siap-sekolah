@@ -419,3 +419,46 @@ export function buildRenewalInvoiceDto(
     sendWa: true,
   };
 }
+
+export function toPaymentLinkResult(
+  inv: {
+    id: string;
+    invoiceNumber: string;
+    paymentProvider: string;
+    externalPaymentId: string | null;
+    paymentUrl: string | null;
+  },
+  reused: boolean,
+) {
+  return {
+    id: inv.id,
+    invoiceNumber: inv.invoiceNumber,
+    paymentProvider: inv.paymentProvider,
+    externalPaymentId: inv.externalPaymentId,
+    paymentUrl: inv.paymentUrl,
+    reused,
+  };
+}
+
+export type DueReminderTuple<S> = [S, Date, string, number];
+
+export function collectDueReminders<S>(
+  unpaid: Array<{ school: S; dueDate: Date; invoiceNumber: string; totalAmount: unknown }>,
+  trials: Array<{
+    school: S;
+    currentPeriodEnd: Date;
+    billingCycle: 'MONTHLY' | 'YEARLY';
+    priceAmount: unknown;
+    plan: { monthlyPrice: unknown; yearlyPrice: unknown };
+  }>,
+): Array<DueReminderTuple<S>> {
+  return [
+    ...unpaid.map((i): DueReminderTuple<S> => [
+      i.school,
+      i.dueDate,
+      i.invoiceNumber,
+      Number(i.totalAmount),
+    ]),
+    ...trials.map((t): DueReminderTuple<S> => [t.school, t.currentPeriodEnd, 'TRIAL', subPrice(t)]),
+  ];
+}

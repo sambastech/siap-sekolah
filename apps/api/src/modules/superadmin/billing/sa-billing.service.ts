@@ -287,6 +287,48 @@ export class SaBillingService implements OnModuleInit, OnModuleDestroy {
     return { queued: true, outboxId: outbox.id };
   }
 
+  async createPaymentLink(invoiceId: string, actorId?: string | null) {
+    const inv = await this.prisma.saasInvoice.findUnique({
+      where: { id: invoiceId },
+      include: { school: { select: { name: true, picEmail: true, picPhone: true } } },
+    });
+    if (!inv) throw new NotFoundException('Invoice tidak ditemukan');
+    if (inv.status !== 'UNPAID') {
+      throw new BadRequestException('Link pembayaran hanya untuk invoice UNPAID');
+    }
+    if (inv.paymentUrl) return h.toPaymentLinkResult(inv, true);
+
+    const ck = await this.zenyGateway.createCheckout({
+      id: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      totalAmount: Number(inv.totalAmount),
+      schoolName: inv.school.name,
+      picEmail: inv.school.picEmail,
+      picPhone: inv.school.picPhone,
+      dueDate: inv.dueDate,
+    });
+    if (!ck.paymentUrl) {
+      throw new BadRequestException('Payment gateway tidak mengembalikan URL pembayaran');
+    }
+    const updated = await this.prisma.saasInvoice.update({
+      where: { id: inv.id },
+      data: {
+        paymentProvider: ck.provider,
+        externalPaymentId: ck.externalPaymentId,
+        paymentUrl: ck.paymentUrl,
+      },
+    });
+    await this.saAudit.log({
+      superAdminId: actorId ?? null,
+      schoolId: inv.schoolId,
+      action: 'saas.invoice.payment_link',
+      entity: 'saas_invoice',
+      entityId: inv.id,
+      after: { paymentProvider: updated.paymentProvider, paymentUrl: updated.paymentUrl },
+    });
+    return h.toPaymentLinkResult(updated, false);
+  }
+
   async listInvoices(query: h.ListInvoicesQueryDto): Promise<Paginated<unknown>> {
     const where = h.buildInvoiceWhere(query);
     const [rows, total] = await Promise.all([
@@ -374,21 +416,7 @@ export class SaBillingService implements OnModuleInit, OnModuleDestroy {
         },
       }),
     ]);
-    const dueItems: Array<[SchoolPic, Date, string, number]> = [
-      ...unpaid.map((i): [SchoolPic, Date, string, number] => [
-        i.school,
-        i.dueDate,
-        i.invoiceNumber,
-        Number(i.totalAmount),
-      ]),
-      ...trials.map((t): [SchoolPic, Date, string, number] => [
-        t.school,
-        t.currentPeriodEnd,
-        'TRIAL',
-        h.subPrice(t),
-      ]),
-    ];
-    for (const [school, due, label, amt] of dueItems) {
+    for (const [school, due, label, amt] of h.collectDueReminders(unpaid, trials)) {
       const tpl = school.picPhone ? h.pickReminderKey(due, now) : null;
       if (!tpl || (await this.hasWaSince(school.id, tpl, since7d))) continue;
       if (
@@ -403,7 +431,6 @@ export class SaBillingService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    // 3. Transition expired ACTIVE/TRIAL -> PAST_DUE
     const pastDue = await this.prisma.saasSubscription.updateMany({
       where: {
         status: { in: ['ACTIVE', 'TRIAL'] },
@@ -414,7 +441,6 @@ export class SaBillingService implements OnModuleInit, OnModuleDestroy {
     });
     res.markedPastDue = pastDue.count;
 
-    // 4. Auto-suspend PAST_DUE past grace period
     if (cfg.autoSuspend) {
       const overdue = await this.prisma.saasSubscription.findMany({
         where: { status: 'PAST_DUE', autoSuspend: true, school: NON_DEMO },
@@ -430,7 +456,6 @@ export class SaBillingService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    // 5. Domain expiring <= 30 days (idempotent per 7 days)
     const domains = await this.prisma.school.findMany({
       where: {
         ...NON_DEMO,

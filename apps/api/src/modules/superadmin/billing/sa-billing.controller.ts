@@ -85,4 +85,13 @@ export class SaBillingController {
   ) {
     return this.billing.remindInvoice(id, sa.superAdminId);
   }
+
+  @Post('invoices/:id/payment-link')
+  @HttpCode(200)
+  createPaymentLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentSuperAdmin() sa: SuperAdminSessionContext,
+  ) {
+    return this.billing.createPaymentLink(id, sa.superAdminId);
+  }
 }

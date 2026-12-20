@@ -82,6 +82,8 @@ export interface SaInvoiceRow {
   paymentMethod: string | null;
   paymentNotes: string | null;
   paymentProvider: string;
+  externalPaymentId?: string | null;
+  paymentUrl?: string | null;
   createdAt: string;
   school: {
     id: string;
