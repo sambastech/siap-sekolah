@@ -15,8 +15,26 @@ import {
   downloadThemeJsonFile,
   parseUploadedThemeFile,
 } from '../community-themes.api';
-import type { InstalledCommunityTheme } from '../types';
+import type { FontPairPreset, InstalledCommunityTheme } from '../types';
 import { LAYOUT_PRESET_OPTIONS } from '../website-layout-presets';
+
+const CURATED_PALETTES = [
+  { name: 'Violet Pusaka', primary: '#6d28d9', accent: '#fbbf24' },
+  { name: 'Samudra Akademik', primary: '#1e3a8a', accent: '#d97706' },
+  { name: 'Zamrud Madrasah', primary: '#064e3b', accent: '#d97706' },
+  { name: 'Ceria Mentari', primary: '#0284c7', accent: '#f59e0b' },
+  { name: 'Nusantara Hangat', primary: '#9a3412', accent: '#d97706' },
+  { name: 'Marun Prestise', primary: '#7f1d1d', accent: '#ca8a04' },
+  { name: 'Hutan Adiwiyata', primary: '#065f46', accent: '#10b981' },
+  { name: 'Arang Vokasi', primary: '#18181b', accent: '#f59e0b' },
+] as const;
+
+const FONT_PAIR_OPTIONS: { id: FontPairPreset; label: string; hint: string }[] = [
+  { id: 'modern', label: 'Modern Bersih', hint: 'Sans-serif tegas & seimbang' },
+  { id: 'editorial', label: 'Editorial Serif', hint: 'Judul serif hangat & elegan' },
+  { id: 'playful', label: 'Ramah & Ceria', hint: 'Ringan untuk TK / SD' },
+  { id: 'formal', label: 'Formal Institusi', hint: 'Klasik berwibawa untuk SMA/MA' },
+];
 import { CommunityThemeBrowser } from './community-themes-card';
 import { LayoutWireframe } from './layout-wireframe';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
@@ -36,6 +54,8 @@ export function ThemeTab({
 
   const {
     layoutPreset,
+    fontPair,
+    setFontPair,
     recommendedLayout,
     activeCommunityThemeId,
     setActiveCommunityThemeId,
@@ -389,6 +409,94 @@ export function ThemeTab({
                   })}
                 </div>
               </fieldset>
+
+              <div className="grid grid-cols-1 gap-5 border-t pt-5 lg:grid-cols-2">
+                <fieldset className="flex flex-col gap-2.5">
+                  <legend className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    Palet Warna 1-Klik (Anti Monoton)
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {CURATED_PALETTES.map((pal) => {
+                      const active =
+                        me?.school?.primaryColor?.toLowerCase() === pal.primary.toLowerCase();
+                      return (
+                        <button
+                          key={pal.name}
+                          type="button"
+                          disabled={!canManage || busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            try {
+                              await updateWebsiteSettings({
+                                primaryColor: pal.primary,
+                                accentColor: pal.accent,
+                              });
+                              await Promise.all([
+                                qc.invalidateQueries({ queryKey: ['me'] }),
+                                qc.invalidateQueries({ queryKey: ['public-website-home'] }),
+                              ]);
+                              toast.success(`Palet warna "${pal.name}" diterapkan`);
+                            } catch (err) {
+                              toast.error(
+                                err instanceof Error ? err.message : 'Gagal mengubah palet warna',
+                              );
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                          className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
+                            active
+                              ? 'border-primary bg-primary/5 font-semibold'
+                              : 'bg-card hover:border-primary/40'
+                          }`}
+                        >
+                          <span className="flex shrink-0 -space-x-1">
+                            <span
+                              className="size-4 rounded-full border border-white"
+                              style={{ backgroundColor: pal.primary }}
+                            />
+                            <span
+                              className="size-4 rounded-full border border-white"
+                              style={{ backgroundColor: pal.accent }}
+                            />
+                          </span>
+                          <span className="truncate">{pal.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <fieldset className="flex flex-col gap-2.5">
+                  <legend className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    Gaya Tipografi
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {FONT_PAIR_OPTIONS.map((fp) => (
+                      <button
+                        key={fp.id}
+                        type="button"
+                        disabled={!canManage}
+                        onClick={() => setFontPair(fp.id)}
+                        className={`flex flex-col rounded-lg border px-3 py-2 text-left transition-colors ${
+                          fontPair === fp.id
+                            ? 'border-primary bg-primary/5'
+                            : 'bg-card hover:border-primary/40'
+                        }`}
+                      >
+                        <span
+                          className={`text-xs font-semibold ${
+                            fp.id === 'editorial' || fp.id === 'formal' ? 'font-serif' : ''
+                          }`}
+                        >
+                          {fp.label}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">{fp.hint}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
             </div>
           )}
         </CardContent>

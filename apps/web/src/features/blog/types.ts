@@ -44,9 +44,13 @@ export const POST_STATUS_LABELS: Record<PostStatus, string> = {
   ARCHIVED: 'Arsip',
 };
 
+const LOCAL_MEDIA_RE =
+  /^\/api\/public\/blog\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9_-]+\.(?:png|jpg|webp)$/i;
+
 export function normalizeImageUrl(raw: string | null | undefined): string {
   if (!raw) return '';
   const url = raw.trim();
+  if (LOCAL_MEDIA_RE.test(url)) return url;
   if (!/^https?:\/\/\S+$/i.test(url)) return '';
 
   const fileMatch = /^https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i.exec(url);
@@ -77,7 +81,11 @@ export type WebsiteLayoutPreset =
   | 'playful'
   | 'prestige'
   | 'nature'
-  | 'gradient';
+  | 'gradient'
+  | 'nusantara'
+  | 'bento';
+
+export type FontPairPreset = 'modern' | 'editorial' | 'playful' | 'formal';
 
 export type { InstitutionType } from '@/lib/institution';
 
@@ -90,6 +98,34 @@ export type WebsiteProgramItem = {
   title: string;
   description: string;
   imageUrl: string | null;
+};
+
+export type WebsiteHeroSlide = {
+  imageUrl: string;
+  eyebrow?: string;
+  title?: string;
+  caption?: string;
+};
+
+export type WebsiteGalleryItem = {
+  imageUrl: string;
+  title: string;
+  caption?: string;
+  category?: string;
+};
+
+export type WebsiteExtracurricularItem = {
+  name: string;
+  category?: string;
+  schedule?: string;
+  description?: string;
+};
+
+export type WebsiteSocialLinks = {
+  instagram?: string | null;
+  facebook?: string | null;
+  youtube?: string | null;
+  tiktok?: string | null;
 };
 
 export type InstalledCommunityTheme = {
@@ -109,12 +145,16 @@ export type InstalledCommunityTheme = {
 
 export type WebsiteConfig = {
   layoutPreset?: WebsiteLayoutPreset;
+  fontPair?: FontPairPreset;
   institutionType?: InstitutionType;
   highlights?: WebsiteHighlightItem[];
   tagline: string;
   heroTitle: string;
   heroSubtitle: string;
   heroImageUrl: string | null;
+  heroSlides?: WebsiteHeroSlide[];
+  gallery?: WebsiteGalleryItem[];
+  extracurriculars?: WebsiteExtracurricularItem[];
   principalName: string;
   principalTitle: string;
   principalPhotoUrl: string | null;
@@ -125,7 +165,11 @@ export type WebsiteConfig = {
   latitude?: number | null;
   longitude?: number | null;
   phone: string;
+  whatsapp?: string;
   email: string;
+  operationalHours?: string;
+  accreditation?: string;
+  socialLinks?: WebsiteSocialLinks;
   majorMedia: Record<string, MajorMediaItem>;
   programsTitle?: string;
   programs?: WebsiteProgramItem[];

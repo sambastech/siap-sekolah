@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -15,6 +16,7 @@ import {
   postHref,
   ppdbHref,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -49,25 +51,17 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <div className="bg-[#fffcf7]">
-      <section id="beranda" className="relative">
-        <div className="relative h-64 w-full overflow-hidden bg-primary sm:h-80 md:h-[400px]">
-          {website.heroImageUrl ? (
-            <img
-              src={website.heroImageUrl}
-              alt={school.name}
-              loading="eager"
-              className="size-full object-cover"
-            />
-          ) : (
-            <div className="size-full bg-linear-to-r from-sky-600 via-primary to-amber-500" />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-slate-950/50 via-transparent to-transparent"
+      <section id="beranda" className="relative pt-6 sm:pt-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <HeroSlideshowCard
+            slides={resolveHeroSlides(website)}
+            schoolName={school.name}
+            variant="playful"
+            aspectClassName="aspect-[16/10] sm:aspect-[21/9]"
           />
         </div>
 
-        <div className="relative z-10 mx-auto -mt-20 max-w-4xl px-4 sm:-mt-24">
+        <div className="relative z-20 mx-auto -mt-8 max-w-4xl px-4 sm:-mt-12">
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-white px-6 py-8 text-center shadow-xl sm:px-10 sm:py-10">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold tracking-wide text-amber-800 uppercase">
               <Star className="size-3.5 fill-current" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -15,6 +16,7 @@ import {
   postHref,
   ppdbHref,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -104,16 +106,12 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
           </div>
 
           <div className="relative md:col-span-6">
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
-              className="aspect-[5/4] rounded-2xl border border-slate-200 bg-card shadow-xl"
-              fallback={
-                <div className="flex size-full items-center justify-center bg-linear-to-br from-primary/20 to-sidebar-primary/30">
-                  <GraduationCap className="size-20 text-primary" aria-hidden="true" />
-                </div>
-              }
+            <HeroSlideshowCard
+              slides={resolveHeroSlides(website)}
+              schoolName={school.name}
+              variant="wide"
+              aspectClassName="aspect-[5/4]"
+              showThumbs
             />
           </div>
         </div>

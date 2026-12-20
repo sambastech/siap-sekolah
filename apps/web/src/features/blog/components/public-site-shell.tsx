@@ -38,7 +38,7 @@ type PublicSiteShellProps = {
   logoUrl?: string | null;
   primaryColor?: string | null;
   accentColor?: string | null;
-  activeNav: 'home' | 'blog' | 'ppdb';
+  activeNav: 'home' | 'blog' | 'ppdb' | 'gallery';
   website?: WebsiteConfig;
   majors?: { code: string; name: string }[];
   activeAcademicYear?: string | null;
@@ -64,6 +64,8 @@ const SHELL_VARIANTS: Record<
   prestige: { Header: PrestigeHeader, Footer: PrestigeFooter, page: 'bg-[#faf8f3]' },
   nature: { Header: NatureHeader, Footer: NatureFooter, page: 'bg-[#f6f4ec]' },
   gradient: { Header: GradientHeader, Footer: GradientFooter, page: 'bg-slate-50' },
+  nusantara: { Header: ClassicHeader, Footer: ClassicFooter, page: 'bg-[#faf7f2]' },
+  bento: { Header: ModernHeader, Footer: ModernFooter, page: 'bg-slate-50/70' },
 };
 
 export function PublicSiteShell({
@@ -112,7 +114,21 @@ export function PublicSiteShell({
   );
   const hasPrincipal = !!(website?.principalName || website?.principalMessage);
   const hasVisionMission = !!(website?.vision || website?.missions.length);
+  const hasGallery = (website?.gallery?.length ?? 0) > 0;
+  const hasEkskul = (website?.extracurriculars?.length ?? 0) > 0;
+  const hasContact = !!(
+    website?.address ||
+    website?.phone ||
+    website?.whatsapp ||
+    website?.email ||
+    website?.operationalHours
+  );
+  const profileAnchor = hasPrincipal ? `${home}#sambutan` : `${home}#visi-misi`;
   const variant = SHELL_VARIANTS[website?.layoutPreset ?? 'classic'] ?? SHELL_VARIANTS.classic;
+  const fontClass =
+    website?.fontPair === 'editorial' || website?.fontPair === 'formal'
+      ? '[&_h1]:font-serif [&_h2]:font-serif'
+      : '';
 
   useEffect(() => {
     applySchoolTheme(primaryColor, accentColor);
@@ -156,15 +172,19 @@ export function PublicSiteShell({
     hasVisionMission,
     navItems: [
       { to: home, label: 'Beranda', active: isHome },
-      ...(hasPrincipal ? [{ to: `${home}#sambutan`, label: 'Sambutan', active: false }] : []),
-      ...(hasVisionMission
-        ? [{ to: `${home}#visi-misi`, label: 'Visi & Misi', active: false }]
+      ...(hasPrincipal || hasVisionMission
+        ? [{ to: profileAnchor, label: 'Profil', active: false }]
         : []),
       ...(majors.length > 0
         ? [{ to: `${home}#program`, label: terms.program, active: false }]
         : []),
+      ...(hasEkskul ? [{ to: `${home}#ekstrakurikuler`, label: 'Ekskul', active: false }] : []),
+      ...(hasGallery
+        ? [{ to: `${base}/galeri`, label: 'Galeri', active: activeNav === 'gallery' }]
+        : []),
       { to: `${base}/blog`, label: 'Berita', active: activeNav === 'blog' },
       ...(ppdbOpen ? [{ to: `${base}/ppdb`, label: 'SPMB', active: activeNav === 'ppdb' }] : []),
+      ...(hasContact ? [{ to: `${home}#kontak`, label: 'Kontak', active: false }] : []),
     ],
     onNavigate,
     menuOpen,
@@ -207,7 +227,7 @@ export function PublicSiteShell({
 
   return (
     <div
-      className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
+      className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page} ${fontClass}`}
     >
       {scopedSiteCss && <style>{scopedSiteCss}</style>}
       <div className="simschool-site-header">

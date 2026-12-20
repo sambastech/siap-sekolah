@@ -21,11 +21,16 @@ export function ThemeMiniPreview({
         className="flex h-5 items-center justify-between px-3"
         style={{
           backgroundColor:
-            layout === 'minimal' || layout === 'portal' || layout === 'modern-split'
+            layout === 'minimal' ||
+            layout === 'portal' ||
+            layout === 'modern-split' ||
+            layout === 'bento'
               ? '#ffffff'
               : primaryColor,
           borderBottom:
-            layout === 'minimal' || layout === 'portal' ? '1px solid #e2e8f0' : undefined,
+            layout === 'minimal' || layout === 'portal' || layout === 'bento'
+              ? '1px solid #e2e8f0'
+              : undefined,
         }}
       >
         <div className="flex items-center gap-1.5">
@@ -34,7 +39,10 @@ export function ThemeMiniPreview({
             className="h-1.5 w-12 rounded-full opacity-80"
             style={{
               backgroundColor:
-                layout === 'minimal' || layout === 'portal' || layout === 'modern-split'
+                layout === 'minimal' ||
+                layout === 'portal' ||
+                layout === 'modern-split' ||
+                layout === 'bento'
                   ? '#0f172a'
                   : '#ffffff',
             }}
@@ -48,8 +56,11 @@ export function ThemeMiniPreview({
       </div>
 
       {/* Layout-specific hero wireframe */}
-      {layout === 'modern-split' ? (
-        <div className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-3 bg-slate-50 px-4 py-3">
+      {layout === 'modern-split' || layout === 'bento' || layout === 'nusantara' ? (
+        <div
+          className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-3 px-4 py-3"
+          style={{ backgroundColor: layout === 'nusantara' ? '#f4efe6' : '#f8fafc' }}
+        >
           <div className="col-span-6 space-y-2">
             <span
               className="block h-1.5 w-10 rounded-full"

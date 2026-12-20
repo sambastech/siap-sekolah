@@ -189,6 +189,10 @@ const appRoutes: RouteObject[] = [
       },
       { path: '/site/:schoolSlug', lazy: () => import('@/features/blog/pages/public-home-page') },
       {
+        path: '/site/:schoolSlug/galeri',
+        lazy: () => import('@/features/blog/pages/public-gallery-page'),
+      },
+      {
         path: '/site/:schoolSlug/blog',
         lazy: () => import('@/features/blog/pages/public-blog-page'),
       },
@@ -236,6 +240,7 @@ const publicRoute = (path: string, lazy: RouteObject['lazy']): RouteObject => ({
 
 export const siteRoutes: RouteObject[] = [
   { path: '/', lazy: () => import('@/features/blog/pages/public-home-page') },
+  publicRoute('/galeri', () => import('@/features/blog/pages/public-gallery-page')),
   publicRoute('/blog', () => import('@/features/blog/pages/public-blog-page')),
   publicRoute('/blog/:postSlug', () => import('@/features/blog/pages/public-post-page')),
   publicRoute('/ppdb', () => import('@/features/ppdb/pages/public-ppdb-page')),

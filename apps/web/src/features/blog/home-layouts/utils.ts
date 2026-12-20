@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 
 import type { InstitutionTerms } from '../site-terms';
-import type { PublicWebsiteHome } from '../types';
+import {
+  normalizeImageUrl,
+  type PublicWebsiteHome,
+  type WebsiteConfig,
+  type WebsiteHeroSlide,
+} from '../types';
 
 export interface HomeLayoutProps {
   data: PublicWebsiteHome;
@@ -77,4 +82,30 @@ export function hasPrincipal(data: PublicWebsiteHome) {
 
 export function hasVisionMission(data: PublicWebsiteHome) {
   return !!(data.website.vision || data.website.missions.length > 0);
+}
+
+export function resolveHeroSlides(
+  website: Pick<WebsiteConfig, 'heroSlides' | 'heroImageUrl' | 'tagline' | 'heroTitle'>,
+): WebsiteHeroSlide[] {
+  const fromList = (website.heroSlides ?? [])
+    .map((s) => ({
+      imageUrl: normalizeImageUrl(s.imageUrl),
+      eyebrow: s.eyebrow?.trim() || '',
+      title: s.title?.trim() || '',
+      caption: s.caption?.trim() || '',
+    }))
+    .filter((s) => s.imageUrl.length > 0);
+  if (fromList.length > 0) return fromList;
+  const fallback = normalizeImageUrl(website.heroImageUrl);
+  if (fallback) {
+    return [
+      {
+        imageUrl: fallback,
+        eyebrow: website.tagline?.trim() || '',
+        title: website.heroTitle?.trim() || '',
+        caption: '',
+      },
+    ];
+  }
+  return [];
 }

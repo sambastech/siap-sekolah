@@ -2,9 +2,9 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
-  IsNumber,
   IsIn,
   IsNotEmpty,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
@@ -16,8 +16,16 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { WEBSITE_LAYOUT_PRESETS, type WebsiteLayoutPreset } from '../website-config.js';
+import {
+  FONT_PAIR_PRESETS,
+  WEBSITE_LAYOUT_PRESETS,
+  type FontPairPreset,
+  type WebsiteLayoutPreset,
+} from '../website-config.js';
 import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
+
+const MEDIA_URL_REGEX =
+  /^(https?:\/\/\S+|\/api\/public\/blog\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9_-]+\.(?:png|jpg|webp))$/i;
 
 export class WebsiteHighlightItemDto {
   @Trim()
@@ -48,18 +56,129 @@ export class WebsiteProgramItemDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL gambar program harus diawali http:// atau https://' },
-  )
+  @Matches(MEDIA_URL_REGEX, {
+    message: 'URL gambar program harus diawali http(s):// atau media upload sekolah',
+  })
   @MaxLength(500)
   imageUrl?: string | null;
+}
+
+export class WebsiteHeroSlideDto {
+  @Trim()
+  @IsString()
+  @Matches(MEDIA_URL_REGEX, {
+    message: 'URL gambar slide harus diawali http(s):// atau media upload sekolah',
+  })
+  @MaxLength(500)
+  imageUrl!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(80)
+  eyebrow?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(140)
+  title?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(320)
+  caption?: string;
+}
+
+export class WebsiteGalleryItemDto {
+  @Trim()
+  @IsString()
+  @Matches(MEDIA_URL_REGEX, {
+    message: 'URL foto galeri harus diawali http(s):// atau media upload sekolah',
+  })
+  @MaxLength(500)
+  imageUrl!: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  title!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  caption?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  category?: string;
+}
+
+export class WebsiteExtracurricularItemDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  name!: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  category?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(80)
+  schedule?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(260)
+  description?: string;
+}
+
+export class WebsiteSocialLinksDto {
+  @IsOptional()
+  @BlankToNull()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(300)
+  instagram?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(300)
+  facebook?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(300)
+  youtube?: string | null;
+
+  @IsOptional()
+  @BlankToNull()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(300)
+  tiktok?: string | null;
 }
 
 export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @IsIn(WEBSITE_LAYOUT_PRESETS)
   layoutPreset?: WebsiteLayoutPreset;
+
+  @IsOptional()
+  @IsIn(FONT_PAIR_PRESETS)
+  fontPair?: FontPairPreset;
 
   @IsOptional()
   @Trim()
@@ -91,12 +210,32 @@ export class UpdateWebsiteSettingsDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL gambar hero harus diawali http:// atau https://' },
-  )
+  @Matches(MEDIA_URL_REGEX, {
+    message: 'URL gambar hero harus diawali http(s):// atau media upload sekolah',
+  })
   @MaxLength(500)
   heroImageUrl?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteHeroSlideDto)
+  heroSlides?: WebsiteHeroSlideDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(24)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteGalleryItemDto)
+  gallery?: WebsiteGalleryItemDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteExtracurricularItemDto)
+  extracurriculars?: WebsiteExtracurricularItemDto[];
 
   @IsOptional()
   @Trim()
@@ -112,10 +251,9 @@ export class UpdateWebsiteSettingsDto {
 
   @IsOptional()
   @BlankToNull()
-  @IsUrl(
-    { protocols: ['http', 'https'], require_protocol: true },
-    { message: 'URL foto kepala sekolah harus diawali http:// atau https://' },
-  )
+  @Matches(MEDIA_URL_REGEX, {
+    message: 'URL foto kepala sekolah harus diawali http(s):// atau media upload sekolah',
+  })
   @MaxLength(500)
   principalPhotoUrl?: string | null;
 
@@ -167,8 +305,31 @@ export class UpdateWebsiteSettingsDto {
   @IsOptional()
   @Trim()
   @IsString()
+  @MaxLength(40)
+  whatsapp?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
   @MaxLength(120)
   email?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(120)
+  operationalHours?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  accreditation?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WebsiteSocialLinksDto)
+  socialLinks?: WebsiteSocialLinksDto;
 
   @IsOptional()
   @IsArray()

@@ -164,6 +164,26 @@ export const BUILTIN_THEME_SHOWCASE: BuiltinThemeShowcase[] = [
     primaryColor: '#0f172a',
     accentColor: '#ca8a04',
   },
+  {
+    id: 'nusantara',
+    name: 'Nusantara Hangat',
+    description:
+      'Editorial hangat bernuansa krem-batu, garis aksen emas, dan kartu slideshow foto berbingkai elegan.',
+    category: 'umum',
+    styleTag: 'Editorial Nusantara',
+    primaryColor: '#9a3412',
+    accentColor: '#d97706',
+  },
+  {
+    id: 'bento',
+    name: 'Bento Modern Slideshow',
+    description:
+      'Tata letak Bento kontemporer dengan kartu slideshow foto + thumbnail interaktif, statistik cepat, dan galeri responsif.',
+    category: 'sd-tk',
+    styleTag: 'Bento + Slideshow',
+    primaryColor: '#6d28d9',
+    accentColor: '#fbbf24',
+  },
 ];
 
 export const OFFICIAL_THEME_HUB_API = '/api/public/themes';

@@ -1,8 +1,10 @@
-import { Controller, Get, Header, Param, Query, Req } from '@nestjs/common';
-import type { Request } from 'express';
+import { createReadStream } from 'node:fs';
+import { Controller, Get, Header, Param, Query, Req, Res, StreamableFile } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Public } from '../../../common/decorators/public.decorator.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import { buildVisitorHash } from '../shared/blog-analytics.store.js';
+import { WebsiteMediaService } from '../website/website-media.service.js';
 import { BlogPublicSeoService } from './blog-public-seo.service.js';
 import { BlogPublicService } from './blog-public.service.js';
 import { SiteByHostQueryDto, ListPublicBlogPostsQueryDto } from './dto/blog-public.dto.js';
@@ -14,7 +16,21 @@ export class BlogPublicController {
   constructor(
     private readonly site: BlogPublicService,
     private readonly seo: BlogPublicSeoService,
+    private readonly media: WebsiteMediaService,
   ) {}
+
+  @Get('media/:schoolId/:filename')
+  async mediaFile(
+    @Param('schoolId') schoolId: string,
+    @Param('filename') filename: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const found = await this.media.resolvePublicMedia(schoolId, filename);
+    res.setHeader('Content-Type', found.mime);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return new StreamableFile(createReadStream(found.filePath));
+  }
 
   @Get('seo/sitemap.xml')
   @Header('Content-Type', 'application/xml; charset=utf-8')

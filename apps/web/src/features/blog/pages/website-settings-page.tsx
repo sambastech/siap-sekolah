@@ -28,6 +28,7 @@ import { type WebsiteConfig } from '../types';
 import { LAYOUT_PRESET_OPTIONS } from '../website-layout-presets';
 import { useWebsiteSettingsForm } from '../components/use-website-settings-form';
 import { ContactTab } from '../components/website-contact-tab';
+import { GalleryTab } from '../components/website-gallery-tab';
 import { HeroTab } from '../components/website-hero-tab';
 import { MajorsTab } from '../components/website-majors-tab';
 import { ProfileTab } from '../components/website-profile-tab';
@@ -54,7 +55,10 @@ function WebsiteSettingsForm({
         <TabsTrigger value="theme">
           Tema ({LAYOUT_PRESET_OPTIONS.length + (initialConfig.installedThemes?.length ?? 0)})
         </TabsTrigger>
-        <TabsTrigger value="hero">Beranda &amp; Hero</TabsTrigger>
+        <TabsTrigger value="hero">
+          Beranda &amp; Slideshow ({settings.heroSlides.length})
+        </TabsTrigger>
+        <TabsTrigger value="gallery">Galeri &amp; Ekskul ({settings.gallery.length})</TabsTrigger>
         <TabsTrigger value="profile">Sambutan &amp; Visi Misi</TabsTrigger>
         <TabsTrigger value="majors">
           {programLabel} ({majors.length > 0 ? majors.length : programs.length})
@@ -73,6 +77,8 @@ function WebsiteSettingsForm({
         <ThemeTab settings={settings} canManage={canManage} />
 
         <HeroTab settings={settings} canManage={canManage} />
+
+        <GalleryTab settings={settings} canManage={canManage} />
 
         <ProfileTab settings={settings} canManage={canManage} />
 

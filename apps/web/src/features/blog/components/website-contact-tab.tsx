@@ -131,8 +131,62 @@ export function ContactTab({
             <Input id="ws-phone" disabled={!canManage} {...register('phone')} />
           </div>
           <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-whatsapp">Nomor WhatsApp (Tombol Chat Langsung)</Label>
+            <Input
+              id="ws-whatsapp"
+              placeholder="mis. 082254473398"
+              disabled={!canManage}
+              {...register('whatsapp')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="ws-email">Email Resmi</Label>
             <Input id="ws-email" type="email" disabled={!canManage} {...register('email')} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-hours">Jam Layanan / Operasional</Label>
+            <Input
+              id="ws-hours"
+              placeholder="mis. Senin – Jumat, 07.00 – 15.00 WIB"
+              disabled={!canManage}
+              {...register('operationalHours')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-ig">Instagram URL</Label>
+            <Input
+              id="ws-ig"
+              placeholder="https://instagram.com/..."
+              disabled={!canManage}
+              {...register('socialInstagram')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-fb">Facebook URL</Label>
+            <Input
+              id="ws-fb"
+              placeholder="https://facebook.com/..."
+              disabled={!canManage}
+              {...register('socialFacebook')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-tt">TikTok URL</Label>
+            <Input
+              id="ws-tt"
+              placeholder="https://tiktok.com/@..."
+              disabled={!canManage}
+              {...register('socialTiktok')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ws-yt">YouTube URL</Label>
+            <Input
+              id="ws-yt"
+              placeholder="https://youtube.com/@..."
+              disabled={!canManage}
+              {...register('socialYoutube')}
+            />
           </div>
         </CardContent>
       </Card>

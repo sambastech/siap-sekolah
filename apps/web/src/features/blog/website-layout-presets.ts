@@ -63,6 +63,18 @@ export const LAYOUT_PRESET_OPTIONS: {
     id: 'gradient',
     name: 'Kampus Modern',
     description:
-      'Tegas & akademis ala portal kampus unggulan (ITB/UI/UGM): hero fotografi formal, bilah statistik menempel, berita utama & daftar pengumuman.',
+      'Tegas & akademis ala portal kampus unggulan (ITB/UI/UGM): hero slideshow formal, bilah statistik menempel, berita utama & daftar pengumuman.',
+  },
+  {
+    id: 'nusantara',
+    name: 'Nusantara Hangat',
+    description:
+      'Editorial hangat bernuansa krem-batu & tipografi serif berwibawa dengan kartu slideshow foto berbingkai emas. Cocok untuk SD, SMP, SMA & sekolah negeri/swasta.',
+  },
+  {
+    id: 'bento',
+    name: 'Bento Modern',
+    description:
+      'Tata letak Bento modern & responsif dengan kartu slideshow foto interaktif + thumbnail, metrik cepat, dan kartu keunggulan kontras bersih.',
   },
 ];

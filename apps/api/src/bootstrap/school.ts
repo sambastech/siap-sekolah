@@ -8,6 +8,7 @@ import {
   passwordPolicyError,
 } from '../modules/auth/session/password.js';
 import { DEFAULT_FINANCE_CONFIG } from '../modules/finance/settings/finance-config.js';
+import { pickDefaultSchoolTheme } from '../modules/blog/website/website-config.js';
 import { endOfDayExclusive, isValidTimeZone, startOfDay } from './dates.js';
 import { BootstrapError } from './errors.js';
 import { DEFAULT_INSTITUTION_TYPE, INSTITUTION_TYPES } from '../common/school/institution-type.js';
@@ -45,8 +46,15 @@ export interface BootstrapSchoolResult {
   endsAt: Date | null;
 }
 
-export function defaultModuleConfig(moduleKey: ModuleKey): Prisma.InputJsonObject {
-  return moduleKey === 'finance' ? { ...DEFAULT_FINANCE_CONFIG } : {};
+export function defaultModuleConfig(
+  moduleKey: ModuleKey,
+  theme?: { layoutPreset: string; fontPair: string },
+): Prisma.InputJsonObject {
+  if (moduleKey === 'finance') return { ...DEFAULT_FINANCE_CONFIG };
+  if (moduleKey === 'blog' && theme) {
+    return { layoutPreset: theme.layoutPreset, fontPair: theme.fontPair };
+  }
+  return {};
 }
 
 function normalize(input: BootstrapSchoolInput) {
@@ -173,6 +181,7 @@ export async function bootstrapSchool(
       }
       const idByCode = new Map(permissionRows.map((p) => [p.code, p.id]));
 
+      const starterTheme = pickDefaultSchoolTheme(v.institutionType, v.slug);
       const school = await tx.school.create({
         data: {
           name: v.name,
@@ -180,6 +189,8 @@ export async function bootstrapSchool(
           timezone: v.timezone,
           npsn: v.npsn,
           institutionType: v.institutionType,
+          primaryColor: starterTheme.primaryColor,
+          accentColor: starterTheme.accentColor,
           ...(v.customDomain
             ? { customDomain: v.customDomain, customDomainVerifiedAt: new Date() }
             : {}),
@@ -199,7 +210,12 @@ export async function bootstrapSchool(
           },
         });
         await tx.schoolModule.create({
-          data: { schoolId, moduleKey, enabled: true, config: defaultModuleConfig(moduleKey) },
+          data: {
+            schoolId,
+            moduleKey,
+            enabled: true,
+            config: defaultModuleConfig(moduleKey, starterTheme),
+          },
         });
       }
 

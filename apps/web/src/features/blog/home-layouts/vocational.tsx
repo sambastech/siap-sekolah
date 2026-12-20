@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, GridPattern, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -14,6 +15,7 @@ import {
   PILLAR_ICONS,
   postHref,
   ppdbHref,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 import { getLearningPath } from './learning-path';
@@ -67,29 +69,13 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
   return (
     <>
       <section id="beranda" className="relative overflow-hidden bg-zinc-950 text-white">
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-r from-zinc-950/95 via-zinc-950/80 to-zinc-950/55'
-              : 'absolute inset-0 bg-zinc-950'
-          }
-        />
         <GridPattern className="text-white/[0.05]" />
-        <div className="relative mx-auto grid min-h-[500px] max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 lg:grid-cols-12 lg:py-20">
-          <div className="flex flex-col gap-5 lg:col-span-7">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-12 lg:grid-cols-12 lg:py-16">
+          <div className="flex flex-col gap-5 lg:col-span-6">
             <div className="w-fit border border-sidebar-primary/60 bg-zinc-950/60 px-2.5 py-1 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
               {website.tagline || school.name}
             </div>
-            <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-[1.05] font-extrabold tracking-tight text-balance uppercase sm:text-5xl lg:text-6xl">
+            <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-[1.05] font-extrabold tracking-tight text-balance uppercase sm:text-5xl">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
@@ -138,46 +124,30 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
             </div>
           </div>
 
-          {(statItems.length > 0 || majors.length > 0) && (
-            <aside className="flex flex-col border border-white/15 bg-zinc-950/80 backdrop-blur-sm lg:col-span-5">
-              <div className="border-b border-white/15 px-5 py-3 font-mono text-xs font-semibold tracking-widest text-sidebar-primary uppercase">
-                Data &amp; Kompetensi
-              </div>
-              {statItems.length > 0 && (
-                <dl className="grid grid-cols-2 divide-x divide-y divide-white/10">
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <HeroSlideshowCard
+              slides={resolveHeroSlides(website)}
+              schoolName={school.name}
+              variant="sharp"
+              aspectClassName="aspect-[16/10]"
+            />
+            {statItems.length > 0 && (
+              <aside className="flex flex-col border border-white/15 bg-zinc-900/80">
+                <dl className="grid grid-cols-2 divide-x divide-y divide-white/10 sm:grid-cols-4 sm:divide-y-0">
                   {statItems.map((item) => (
-                    <div key={item.key} className="flex flex-col-reverse gap-0.5 px-5 py-4">
-                      <dt className="text-[11px] font-semibold tracking-wider text-white/65 uppercase">
+                    <div key={item.key} className="flex flex-col-reverse gap-0.5 px-4 py-3">
+                      <dt className="text-[10px] font-semibold tracking-wider text-white/65 uppercase">
                         {item.label}
                       </dt>
-                      <dd className="font-mono text-2xl font-bold text-white tabular-nums sm:text-3xl">
+                      <dd className="font-mono text-xl font-bold text-white tabular-nums">
                         {formatNumber(item.value)}
                       </dd>
                     </div>
                   ))}
                 </dl>
-              )}
-              {majors.length > 0 && (
-                <div className="border-t border-white/15 px-5 py-4">
-                  <div className="font-mono text-[11px] tracking-wider text-white/60 uppercase">
-                    {terms.program}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {majors.map((m) => (
-                      <a
-                        key={m.code}
-                        href="#program"
-                        title={m.name}
-                        className="border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-xs font-bold text-sidebar-primary transition-colors hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
-                      >
-                        {m.code}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </aside>
-          )}
+              </aside>
+            )}
+          </div>
         </div>
       </section>
 

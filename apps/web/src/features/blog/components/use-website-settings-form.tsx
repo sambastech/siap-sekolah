@@ -5,10 +5,14 @@ import { toast } from 'sonner';
 import { useUpdateWebsiteSettings } from '../hooks';
 import { getInstitutionTerms, RECOMMENDED_LAYOUT } from '../site-terms';
 import {
+  type FontPairPreset,
   type InstalledCommunityTheme,
   type InstitutionType,
   type MajorMediaItem,
   type WebsiteConfig,
+  type WebsiteExtracurricularItem,
+  type WebsiteGalleryItem,
+  type WebsiteHeroSlide,
   type WebsiteHighlightItem,
   type WebsiteProgramItem,
   type WebsiteLayoutPreset,
@@ -26,6 +30,14 @@ export function useWebsiteSettingsForm({
   const [tab, setTab] = useState('theme');
   const [layoutPreset, setLayoutPreset] = useState<WebsiteLayoutPreset>(
     initialConfig.layoutPreset ?? 'classic',
+  );
+  const [fontPair, setFontPair] = useState<FontPairPreset>(initialConfig.fontPair ?? 'modern');
+  const [heroSlides, setHeroSlides] = useState<WebsiteHeroSlide[]>(
+    () => initialConfig.heroSlides ?? [],
+  );
+  const [gallery, setGallery] = useState<WebsiteGalleryItem[]>(() => initialConfig.gallery ?? []);
+  const [extracurriculars, setExtracurriculars] = useState<WebsiteExtracurricularItem[]>(
+    () => initialConfig.extracurriculars ?? [],
   );
   const [activeCommunityThemeId, setActiveCommunityThemeId] = useState<string | null>(
     initialConfig.activeCommunityThemeId ?? null,
@@ -107,7 +119,14 @@ export function useWebsiteSettingsForm({
       missionsText: initialConfig.missions.join('\n'),
       address: initialConfig.address,
       phone: initialConfig.phone,
+      whatsapp: initialConfig.whatsapp ?? '',
       email: initialConfig.email,
+      operationalHours: initialConfig.operationalHours ?? '',
+      accreditation: initialConfig.accreditation ?? '',
+      socialInstagram: initialConfig.socialLinks?.instagram ?? '',
+      socialFacebook: initialConfig.socialLinks?.facebook ?? '',
+      socialYoutube: initialConfig.socialLinks?.youtube ?? '',
+      socialTiktok: initialConfig.socialLinks?.tiktok ?? '',
       latitude: initialConfig.latitude?.toString() ?? '',
       longitude: initialConfig.longitude?.toString() ?? '',
     },
@@ -133,13 +152,15 @@ export function useWebsiteSettingsForm({
     }));
   };
   const onSubmit = (values: SettingsFormValues) => {
+    const isMediaOk = (u: string) =>
+      /^https?:\/\//i.test(u) || /^\/api\/public\/blog\/media\//i.test(u);
     const majorMedia: Record<string, MajorMediaItem> = {};
     for (const m of majors) {
       const draft = majorDrafts[m.code];
       const url = (draft?.imageUrl ?? '').trim();
       const summary = (draft?.summary ?? '').trim();
-      if (url && !/^https?:\/\//i.test(url)) {
-        setMajorUrlError(`URL gambar jurusan ${m.code} harus diawali http:// atau https://`);
+      if (url && !isMediaOk(url)) {
+        setMajorUrlError(`URL gambar jurusan ${m.code} tidak valid`);
         return;
       }
       if (url || summary) {
@@ -153,13 +174,35 @@ export function useWebsiteSettingsForm({
         imageUrl: (p.imageUrl ?? '').trim() || null,
       }))
       .filter((p) => p.title.length > 0);
-    const badProgram = cleanPrograms.find((p) => p.imageUrl && !/^https?:\/\//i.test(p.imageUrl));
+    const badProgram = cleanPrograms.find((p) => p.imageUrl && !isMediaOk(p.imageUrl));
     if (badProgram) {
-      setMajorUrlError(
-        `URL gambar program "${badProgram.title}" harus diawali http:// atau https://`,
-      );
+      setMajorUrlError(`URL gambar program "${badProgram.title}" tidak valid`);
       return;
     }
+    const cleanHeroSlides = heroSlides
+      .map((s) => ({
+        imageUrl: s.imageUrl.trim(),
+        eyebrow: (s.eyebrow ?? '').trim(),
+        title: (s.title ?? '').trim(),
+        caption: (s.caption ?? '').trim(),
+      }))
+      .filter((s) => s.imageUrl.length > 0 && isMediaOk(s.imageUrl));
+    const cleanGallery = gallery
+      .map((g) => ({
+        imageUrl: g.imageUrl.trim(),
+        title: g.title.trim(),
+        caption: (g.caption ?? '').trim(),
+        category: (g.category ?? 'Kegiatan').trim() || 'Kegiatan',
+      }))
+      .filter((g) => g.imageUrl.length > 0 && g.title.length > 0 && isMediaOk(g.imageUrl));
+    const cleanExtracurriculars = extracurriculars
+      .map((x) => ({
+        name: x.name.trim(),
+        category: (x.category ?? 'Ekstrakurikuler').trim() || 'Ekstrakurikuler',
+        schedule: (x.schedule ?? '').trim(),
+        description: (x.description ?? '').trim(),
+      }))
+      .filter((x) => x.name.length > 0);
     setMajorUrlError(null);
 
     const missions = values.missionsText
@@ -171,10 +214,14 @@ export function useWebsiteSettingsForm({
     updateMut.mutate(
       {
         layoutPreset,
+        fontPair,
         tagline: values.tagline,
         heroTitle: values.heroTitle,
         heroSubtitle: values.heroSubtitle,
         heroImageUrl: values.heroImageUrl || null,
+        heroSlides: cleanHeroSlides,
+        gallery: cleanGallery,
+        extracurriculars: cleanExtracurriculars,
         principalName: values.principalName,
         principalTitle: values.principalTitle,
         principalPhotoUrl: values.principalPhotoUrl || null,
@@ -185,7 +232,16 @@ export function useWebsiteSettingsForm({
         latitude: values.latitude === '' ? null : Number(Number(values.latitude).toFixed(6)),
         longitude: values.longitude === '' ? null : Number(Number(values.longitude).toFixed(6)),
         phone: values.phone,
+        whatsapp: values.whatsapp,
         email: values.email,
+        operationalHours: values.operationalHours,
+        accreditation: values.accreditation,
+        socialLinks: {
+          instagram: values.socialInstagram || null,
+          facebook: values.socialFacebook || null,
+          youtube: values.socialYoutube || null,
+          tiktok: values.socialTiktok || null,
+        },
         highlights: highlights
           .map((h) => ({ title: h.title.trim(), description: h.description.trim() }))
           .filter((h) => h.title.length > 0),
@@ -211,6 +267,14 @@ export function useWebsiteSettingsForm({
     setTab,
     layoutPreset,
     setLayoutPreset,
+    fontPair,
+    setFontPair,
+    heroSlides,
+    setHeroSlides,
+    gallery,
+    setGallery,
+    extracurriculars,
+    setExtracurriculars,
     activeCommunityThemeId,
     setActiveCommunityThemeId,
     installedThemes,

@@ -13,6 +13,11 @@ import {
   HOME_LAYOUTS,
 } from '../home-layouts';
 import { PublicSiteShell } from '../components/public-site-shell';
+import {
+  SchoolContactBar,
+  SchoolExtracurricularsSection,
+} from '../components/school-extras-section';
+import { SchoolGallerySection } from '../components/school-gallery-section';
 import { useSiteSlug } from '../use-site-slug';
 import { SchoolLocationSection } from '../components/school-location-section';
 import { getInstitutionTerms, resolvePrograms } from '../site-terms';
@@ -37,9 +42,11 @@ export function Component() {
         `Website resmi ${data.school.name}. Informasi profil sekolah, program keahlian, dan berita terbaru.`
       : undefined,
     imageUrl: data
-      ? data.website.heroImageUrl
-        ? normalizeImageUrl(data.website.heroImageUrl)
-        : data.school.logoUrl
+      ? data.website.heroSlides?.[0]?.imageUrl
+        ? normalizeImageUrl(data.website.heroSlides[0].imageUrl)
+        : data.website.heroImageUrl
+          ? normalizeImageUrl(data.website.heroImageUrl)
+          : data.school.logoUrl
       : undefined,
     siteName: data?.school.name,
     themeColor: data?.school.primaryColor,
@@ -122,6 +129,14 @@ export function Component() {
         variant={website.layoutPreset}
       />
       <Layout data={{ ...data, majors: programs.items }} heroTitle={heroTitle} terms={terms} />
+      <SchoolExtracurricularsSection schoolName={school.name} website={website} />
+      <SchoolGallerySection
+        schoolSlug={school.slug}
+        schoolName={school.name}
+        items={website.gallery ?? []}
+        mode="preview"
+      />
+      <SchoolContactBar schoolName={school.name} website={website} />
       <SchoolLocationSection
         schoolName={school.name}
         address={website.address}

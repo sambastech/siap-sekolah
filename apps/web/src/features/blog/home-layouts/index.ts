@@ -1,12 +1,14 @@
 import type { ComponentType } from 'react';
 
 import type { WebsiteLayoutPreset } from '../types';
+import { BentoHomeLayout } from './bento';
 import { ClassicHomeLayout } from './classic';
 import { GradientHomeLayout } from './gradient';
 import { MadrasahHomeLayout } from './madrasah';
 import { MinimalHomeLayout } from './minimal';
 import { ModernSplitHomeLayout } from './modern-split';
 import { NatureHomeLayout } from './nature';
+import { NusantaraHomeLayout } from './nusantara';
 import { PlayfulHomeLayout } from './playful';
 import { PortalHomeLayout } from './portal';
 import { PrestigeHomeLayout } from './prestige';
@@ -51,4 +53,6 @@ export const HOME_LAYOUTS: Record<WebsiteLayoutPreset, ComponentType<HomeLayoutP
   prestige: PrestigeHomeLayout,
   nature: NatureHomeLayout,
   gradient: GradientHomeLayout,
+  nusantara: NusantaraHomeLayout,
+  bento: BentoHomeLayout,
 };

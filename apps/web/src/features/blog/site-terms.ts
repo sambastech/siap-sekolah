@@ -16,9 +16,9 @@ export {
 
 export const RECOMMENDED_LAYOUT: Record<InstitutionType, WebsiteLayoutPreset> = {
   tk: 'playful',
-  sd: 'modern-split',
-  smp: 'classic',
-  sma: 'classic',
+  sd: 'bento',
+  smp: 'nusantara',
+  sma: 'gradient',
   smk: 'vocational',
   ra: 'madrasah',
   mi: 'madrasah',

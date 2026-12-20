@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -17,6 +18,7 @@ import {
   ppdbHref,
   splitParagraphs,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -63,12 +65,12 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </Button>
           )}
         </div>
-        {website.heroImageUrl && (
-          <CoverImage
-            src={website.heroImageUrl}
-            alt={school.name}
-            eager
-            className="aspect-video sm:aspect-21/9"
+        {resolveHeroSlides(website).length > 0 && (
+          <HeroSlideshowCard
+            slides={resolveHeroSlides(website)}
+            schoolName={school.name}
+            variant="sharp"
+            aspectClassName="aspect-[16/10] sm:aspect-21/9"
           />
         )}
         {statItems.length > 0 && (

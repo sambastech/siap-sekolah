@@ -210,6 +210,26 @@ const TICKER_STYLES: Record<
     sep: 'text-white/50',
     fade: 'from-sidebar-primary',
   },
+  nusantara: {
+    section: 'border-b border-stone-200 bg-[#f4efe6]',
+    inner: '',
+    label: 'bg-primary text-primary-foreground font-serif normal-case tracking-normal',
+    labelText: 'Warta',
+    item: 'text-stone-900 hover:text-primary',
+    date: 'text-stone-500',
+    sep: 'text-sidebar-primary',
+    fade: 'from-[#f4efe6]',
+  },
+  bento: {
+    section: 'px-3 pt-3 bg-slate-50/70',
+    inner: 'rounded-full border bg-white shadow-xs',
+    label: 'm-1 rounded-full bg-primary text-primary-foreground normal-case tracking-normal',
+    labelText: 'Pengumuman',
+    item: 'text-slate-900 hover:text-primary',
+    date: 'text-slate-500',
+    sep: 'text-sidebar-primary',
+    fade: 'from-white',
+  },
 };
 
 export function AnnouncementTicker({

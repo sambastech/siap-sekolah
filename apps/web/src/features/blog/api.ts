@@ -121,6 +121,32 @@ export function updateWebsiteSettings(
   return api.put<WebsiteSettingsResponse>('/blog/settings', body);
 }
 
+export async function uploadWebsiteMedia(
+  file: File,
+): Promise<{ url: string; mime: string; size: number }> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch('/api/blog/media', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: form,
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    url?: string;
+    mime?: string;
+    size?: number;
+    error?: { message?: string };
+    message?: string;
+  };
+  if (!res.ok || !data.url) {
+    throw new Error(
+      data.error?.message || data.message || `Gagal mengunggah gambar (${res.status})`,
+    );
+  }
+  return { url: data.url, mime: data.mime ?? 'image/jpeg', size: data.size ?? file.size };
+}
+
 export function getDefaultPublicWebsiteHome() {
   return api.get<PublicWebsiteHome>('/public/blog/home');
 }

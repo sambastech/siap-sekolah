@@ -171,17 +171,59 @@ describe('blog module admin & public API (T10.2 & T10.3)', () => {
       longitude: 106.816666,
     });
 
+    const tinyPng = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489',
+      'hex',
+    );
+    await api()
+      .post('/api/blog/media')
+      .set('Cookie', adminA)
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .attach('file', Buffer.from('<svg></svg>'), 'bad.svg')
+      .expect(400);
+    const mediaRes = await api()
+      .post('/api/blog/media')
+      .set('Cookie', adminA)
+      .set('X-Requested-With', 'XMLHttpRequest')
+      .attach('file', tinyPng, 'slide.png')
+      .expect(201);
+    const mediaUrl = (mediaRes.body as { url: string }).url;
+    expect(mediaUrl).toMatch(/^\/api\/public\/blog\/media\//);
+    await api()
+      .get(mediaUrl)
+      .expect(200)
+      .expect('content-type', /image\/png/);
+
+    await api()
+      .put('/api/blog/settings')
+      .set('Cookie', adminA)
+      .send({
+        layoutPreset: 'bento',
+        heroSlides: [{ imageUrl: mediaUrl, title: 'Gedung Sekolah' }],
+        gallery: [{ imageUrl: mediaUrl, title: 'Fieldtrip', category: 'Kegiatan' }],
+      })
+      .expect(200);
+
     await api().post(`/api/blog/posts/${post.id}/publish`).set('Cookie', adminA).expect(200);
 
     const homeRes = await api().get('/api/public/blog/smk-blog-a/home').expect(200);
     const homeBody = homeRes.body as {
       school: { slug: string };
-      website: { principalName: string; missions: string[] };
+      website: {
+        layoutPreset: string;
+        principalName: string;
+        missions: string[];
+        heroSlides: { imageUrl: string; title: string }[];
+        gallery: { title: string; category: string }[];
+      };
       latestPosts: PostBody[];
     };
     expect(homeBody.school.slug).toBe('smk-blog-a');
+    expect(homeBody.website.layoutPreset).toBe('bento');
     expect(homeBody.website.principalName).toBe('Drs. Budi Hartono');
     expect(homeBody.website.missions).toEqual(['Misi 1', 'Misi 2']);
+    expect(homeBody.website.heroSlides).toHaveLength(1);
+    expect(homeBody.website.gallery[0]).toMatchObject({ title: 'Fieldtrip', category: 'Kegiatan' });
     expect(homeBody.latestPosts).toHaveLength(1);
 
     await getTestPrisma().schoolModule.update({

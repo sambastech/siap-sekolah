@@ -159,5 +159,42 @@ export function LayoutWireframe({ id }: { id: WebsiteLayoutPreset }) {
           </div>
         </>
       );
+    case 'nusantara':
+      return (
+        <>
+          <div className="h-0.5 w-full bg-amber-500" />
+          <div className="grid flex-1 grid-cols-2 items-center gap-1.5 rounded bg-[#f4efe6] p-1.5">
+            <div className="flex flex-col gap-1">
+              <div className="h-1 w-8 rounded bg-amber-600/70" />
+              <div className="h-1.5 w-full rounded bg-stone-900" />
+              <div className="h-2 w-9 rounded bg-primary" />
+            </div>
+            <div className="h-10 rounded border border-amber-400/70 bg-stone-300 shadow-xs" />
+          </div>
+        </>
+      );
+    case 'bento':
+      return (
+        <div className="grid flex-1 grid-cols-5 gap-1.5 rounded bg-slate-50 p-1.5">
+          <div className="col-span-2 flex flex-col justify-between gap-1">
+            <div className="space-y-1">
+              <div className="h-1.5 w-full rounded bg-slate-900" />
+              <div className="h-1 w-3/4 rounded bg-slate-400" />
+            </div>
+            <div className="grid grid-cols-2 gap-1">
+              <div className="h-3 rounded bg-white ring-1 ring-slate-200" />
+              <div className="h-3 rounded bg-primary/20" />
+            </div>
+          </div>
+          <div className="col-span-3 flex flex-col gap-1">
+            <div className="flex-1 rounded-md bg-primary/25 ring-1 ring-primary/30" />
+            <div className="grid grid-cols-3 gap-0.5">
+              <div className="h-1.5 rounded-xs bg-slate-300" />
+              <div className="h-1.5 rounded-xs bg-slate-200" />
+              <div className="h-1.5 rounded-xs bg-slate-200" />
+            </div>
+          </div>
+        </div>
+      );
   }
 }

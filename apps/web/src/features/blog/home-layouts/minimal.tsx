@@ -1,8 +1,9 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
@@ -11,6 +12,7 @@ import {
   hasVisionMission,
   postHref,
   ppdbHref,
+  resolveHeroSlides,
   STAT_COLS,
   type HomeLayoutProps,
 } from './utils';
@@ -62,12 +64,13 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        {website.heroImageUrl && (
-          <CoverImage
-            src={website.heroImageUrl}
-            alt={school.name}
-            eager
-            className="mt-12 aspect-21/9 rounded-sm"
+        {resolveHeroSlides(website).length > 0 && (
+          <HeroSlideshowCard
+            slides={resolveHeroSlides(website)}
+            schoolName={school.name}
+            variant="wide"
+            aspectClassName="aspect-[16/10] sm:aspect-21/9"
+            className="mt-10"
           />
         )}
       </section>

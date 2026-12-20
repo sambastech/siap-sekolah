@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -12,6 +13,7 @@ import {
   postHref,
   ppdbHref,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -53,57 +55,49 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
   return (
     <div className="bg-[#faf8f3]">
-      <section
-        id="beranda"
-        className="relative flex min-h-130 items-center overflow-hidden bg-slate-950 text-white md:min-h-150"
-      >
-        {website.heroImageUrl && (
-          <>
-            <CoverImage
-              src={website.heroImageUrl}
-              alt={school.name}
-              eager
-              className="absolute inset-0 bg-transparent"
-              imgClassName="opacity-45"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/60 to-slate-950/30"
-            />
-          </>
-        )}
+      <section id="beranda" className="relative overflow-hidden bg-slate-950 text-white">
         <div
           aria-hidden="true"
-          className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
+          className="pointer-events-none absolute inset-4 border border-sidebar-primary/30 md:inset-8"
         />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-20 text-center">
-          <div className="text-xs tracking-[0.35em] text-sidebar-primary uppercase">
-            {website.tagline || school.name}
-          </div>
-          <h1 className="font-serif text-[clamp(2.25rem,7vw,4rem)] leading-[1.08] text-balance">
-            {heroTitle}
-          </h1>
-          <GoldRule />
-          {website.heroSubtitle && (
-            <p className="max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-              {website.heroSubtitle}
-            </p>
-          )}
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            {data.ppdbOpen && (
-              <Link
-                to={ppdbHref(school.slug)}
-                className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
-              >
-                Pendaftaran Dibuka
-              </Link>
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-8 py-14 lg:grid-cols-12 lg:py-20">
+          <div className="flex flex-col items-center gap-5 text-center lg:col-span-6 lg:items-start lg:text-left">
+            <div className="text-xs tracking-[0.35em] text-sidebar-primary uppercase">
+              {website.tagline || school.name}
+            </div>
+            <h1 className="font-serif text-[clamp(2.25rem,7vw,3.5rem)] leading-[1.08] text-balance">
+              {heroTitle}
+            </h1>
+            <GoldRule />
+            {website.heroSubtitle && (
+              <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+                {website.heroSubtitle}
+              </p>
             )}
-            <Link
-              to={blogHref(school.slug)}
-              className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
-            >
-              Kabar {terms.unit}
-            </Link>
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+              {data.ppdbOpen && (
+                <Link
+                  to={ppdbHref(school.slug)}
+                  className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
+                >
+                  Pendaftaran Dibuka
+                </Link>
+              )}
+              <Link
+                to={blogHref(school.slug)}
+                className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
+              >
+                Kabar {terms.unit}
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <HeroSlideshowCard
+              slides={resolveHeroSlides(website)}
+              schoolName={school.name}
+              variant="arch"
+              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
+            />
           </div>
         </div>
       </section>

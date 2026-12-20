@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -15,6 +16,7 @@ import {
   postHref,
   ppdbHref,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -32,6 +34,7 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
 
 export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const { school, website, stats, majors, latestPosts, categories } = data;
+  const slides = resolveHeroSlides(website);
   const [featuredPost, ...otherPosts] = latestPosts;
   const highlights = website.highlights ?? [];
   const statItems = buildStats(data, terms);
@@ -39,34 +42,20 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <>
-      <section
-        id="beranda"
-        className="relative flex min-h-115 flex-col justify-center overflow-hidden bg-sidebar text-white md:min-h-140"
-      >
-        {website.heroImageUrl && (
-          <>
-            <CoverImage
-              src={website.heroImageUrl}
-              alt=""
-              eager
-              className="absolute inset-0 bg-transparent"
-              imgClassName="object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-b from-black/75 via-black/60 to-black/75 md:bg-linear-to-r md:from-black/85 md:via-black/55 md:to-black/20"
-            />
-          </>
-        )}
+      <section id="beranda" className="relative overflow-hidden bg-sidebar text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_55%)]"
+        />
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-14 md:py-24">
-          <div className="flex max-w-2xl flex-col gap-5">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
+          <div className="flex flex-col gap-5 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tracking-widest text-white/90 uppercase">
               <span className="h-0.5 w-8 bg-sidebar-primary" aria-hidden="true" />
               <span>{website.tagline || school.name}</span>
             </div>
 
-            <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-tight font-bold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
+            <h1 className="text-[clamp(1.875rem,7vw,2.5rem)] leading-tight font-bold tracking-tight text-balance sm:text-5xl lg:leading-[1.08]">
               {heroTitle}
             </h1>
 
@@ -109,6 +98,15 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 </Button>
               )}
             </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <HeroSlideshowCard
+              slides={slides}
+              schoolName={school.name}
+              variant="card"
+              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
+            />
           </div>
         </div>
       </section>

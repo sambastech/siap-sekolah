@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -13,6 +14,7 @@ import {
   hasVisionMission,
   postHref,
   ppdbHref,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -42,31 +44,15 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
     <div className="bg-[#f6f4ec] text-emerald-950">
       <section
         id="beranda"
-        className="relative flex min-h-[500px] items-end overflow-hidden bg-emerald-950 md:min-h-[580px]"
+        className="relative overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-950 to-emerald-950"
       >
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-t from-emerald-950/60 via-transparent to-emerald-950/20'
-              : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
-          }
-        />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 pb-8 md:pb-12">
-          <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-6 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-9">
+        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 py-12 lg:grid-cols-12 lg:py-16">
+          <div className="rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-6 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-8 lg:col-span-6">
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-800/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase">
               <Sprout className="size-3.5" aria-hidden="true" />
               {website.tagline || school.name}
             </span>
-            <h1 className="mt-4 text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
+            <h1 className="mt-4 text-[clamp(1.875rem,6vw,3rem)] leading-[1.08] font-bold tracking-tight text-balance">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
@@ -99,6 +85,14 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 </Link>
               </Button>
             </div>
+          </div>
+          <div className="lg:col-span-6">
+            <HeroSlideshowCard
+              slides={resolveHeroSlides(website)}
+              schoolName={school.name}
+              variant="card"
+              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
+            />
           </div>
         </div>
       </section>

@@ -83,6 +83,42 @@ export class WebsiteSettingsService {
             .filter((p) => p.title.length > 0)
         : undefined;
 
+    const cleanedHeroSlides =
+      dto.heroSlides !== undefined
+        ? dto.heroSlides
+            .map((s) => ({
+              imageUrl: s.imageUrl.trim(),
+              eyebrow: (s.eyebrow ?? '').trim(),
+              title: (s.title ?? '').trim(),
+              caption: (s.caption ?? '').trim(),
+            }))
+            .filter((s) => s.imageUrl.length > 0)
+        : undefined;
+
+    const cleanedGallery =
+      dto.gallery !== undefined
+        ? dto.gallery
+            .map((g) => ({
+              imageUrl: g.imageUrl.trim(),
+              title: g.title.trim(),
+              caption: (g.caption ?? '').trim(),
+              category: (g.category ?? 'Kegiatan').trim() || 'Kegiatan',
+            }))
+            .filter((g) => g.imageUrl.length > 0 && g.title.length > 0)
+        : undefined;
+
+    const cleanedExtracurriculars =
+      dto.extracurriculars !== undefined
+        ? dto.extracurriculars
+            .map((x) => ({
+              name: x.name.trim(),
+              category: (x.category ?? 'Ekstrakurikuler').trim() || 'Ekstrakurikuler',
+              schedule: (x.schedule ?? '').trim(),
+              description: (x.description ?? '').trim(),
+            }))
+            .filter((x) => x.name.length > 0)
+        : undefined;
+
     let location: { latitude: number | null; longitude: number | null } | undefined;
     if (dto.latitude !== undefined || dto.longitude !== undefined) {
       const latitude = dto.latitude ?? null;
@@ -96,10 +132,16 @@ export class WebsiteSettingsService {
     const merged = websiteConfigSchema.parse({
       ...before,
       ...(dto.layoutPreset !== undefined ? { layoutPreset: dto.layoutPreset } : {}),
+      ...(dto.fontPair !== undefined ? { fontPair: dto.fontPair } : {}),
       ...(dto.tagline !== undefined ? { tagline: dto.tagline } : {}),
       ...(dto.heroTitle !== undefined ? { heroTitle: dto.heroTitle } : {}),
       ...(dto.heroSubtitle !== undefined ? { heroSubtitle: dto.heroSubtitle } : {}),
       ...(dto.heroImageUrl !== undefined ? { heroImageUrl: dto.heroImageUrl } : {}),
+      ...(cleanedHeroSlides !== undefined ? { heroSlides: cleanedHeroSlides } : {}),
+      ...(cleanedGallery !== undefined ? { gallery: cleanedGallery } : {}),
+      ...(cleanedExtracurriculars !== undefined
+        ? { extracurriculars: cleanedExtracurriculars }
+        : {}),
       ...(dto.principalName !== undefined ? { principalName: dto.principalName } : {}),
       ...(dto.principalTitle !== undefined ? { principalTitle: dto.principalTitle } : {}),
       ...(dto.principalPhotoUrl !== undefined ? { principalPhotoUrl: dto.principalPhotoUrl } : {}),
@@ -109,7 +151,20 @@ export class WebsiteSettingsService {
       ...(dto.address !== undefined ? { address: dto.address } : {}),
       ...(location ?? {}),
       ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
+      ...(dto.whatsapp !== undefined ? { whatsapp: dto.whatsapp } : {}),
       ...(dto.email !== undefined ? { email: dto.email } : {}),
+      ...(dto.operationalHours !== undefined ? { operationalHours: dto.operationalHours } : {}),
+      ...(dto.accreditation !== undefined ? { accreditation: dto.accreditation } : {}),
+      ...(dto.socialLinks !== undefined
+        ? {
+            socialLinks: {
+              instagram: dto.socialLinks.instagram ?? null,
+              facebook: dto.socialLinks.facebook ?? null,
+              youtube: dto.socialLinks.youtube ?? null,
+              tiktok: dto.socialLinks.tiktok ?? null,
+            },
+          }
+        : {}),
       ...(cleanedHighlights !== undefined ? { highlights: cleanedHighlights } : {}),
       ...(dto.majorMedia !== undefined ? { majorMedia: dto.majorMedia } : {}),
       ...(dto.programsTitle !== undefined ? { programsTitle: dto.programsTitle } : {}),

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 
+import { HeroSlideshowCard } from '../components/hero-slideshow-card';
 import { leaderTitle } from '../site-terms';
 import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
@@ -15,6 +16,7 @@ import {
   postHref,
   ppdbHref,
   STAT_COLS,
+  resolveHeroSlides,
   type HomeLayoutProps,
 } from './utils';
 
@@ -41,39 +43,31 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
     <div className="bg-white text-slate-900">
       <section
         id="beranda"
-        className="relative flex min-h-[520px] items-end overflow-hidden bg-sidebar text-white lg:min-h-[600px]"
+        className="relative overflow-hidden bg-linear-to-br from-sidebar via-sidebar to-slate-950 text-white"
       >
-        {website.heroImageUrl && (
-          <img
-            src={website.heroImageUrl}
-            alt={school.name}
-            loading="eager"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            website.heroImageUrl
-              ? 'absolute inset-0 bg-linear-to-t from-slate-950/95 via-slate-950/50 to-slate-950/15'
-              : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
-          }
-        />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 pb-12 lg:pb-16">
-          <div className="flex max-w-3xl flex-col gap-4">
+        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
+          <div className="flex flex-col gap-4 lg:col-span-6">
             <div className="inline-flex w-fit items-center gap-2 border-l-4 border-sidebar-primary pl-3 text-xs font-semibold tracking-[0.16em] text-sidebar-primary uppercase">
               {stats.activeAcademicYear
                 ? `Tahun Ajaran ${stats.activeAcademicYear}`
                 : website.tagline || school.name}
             </div>
-            <h1 className="text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl">
               {heroTitle}
             </h1>
             {website.heroSubtitle && (
-              <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <p className="max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
                 {website.heroSubtitle}
               </p>
             )}
+          </div>
+          <div className="lg:col-span-6">
+            <HeroSlideshowCard
+              slides={resolveHeroSlides(website)}
+              schoolName={school.name}
+              variant="card"
+              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
+            />
           </div>
         </div>
       </section>
