@@ -121,7 +121,7 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               slides={slides}
               schoolName={school.name}
               variant="card"
-              aspectClassName="aspect-[16/10]"
+              aspectClassName="aspect-[4/3] sm:aspect-[16/10]"
               showThumbs
             />
           </div>

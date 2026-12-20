@@ -20,7 +20,7 @@ export function HeroSlideshowCard({
   slides,
   schoolName,
   variant = 'card',
-  aspectClassName = 'aspect-[16/10] sm:aspect-[4/3]',
+  aspectClassName = 'aspect-[4/3] sm:aspect-[16/10]',
   showThumbs = false,
   className,
 }: {
@@ -153,7 +153,7 @@ export function HeroSlideshowCard({
               type="button"
               onClick={prev}
               aria-label="Slide foto sebelumnya"
-              className="absolute top-1/2 left-2.5 z-30 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/55 text-white backdrop-blur-xs transition-colors hover:bg-slate-950/80 focus-visible:outline-2 focus-visible:outline-white sm:left-3"
+              className="absolute top-[34%] left-2.5 z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white backdrop-blur-xs transition-colors hover:bg-slate-950/85 focus-visible:outline-2 focus-visible:outline-white sm:top-1/2 sm:left-3"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
@@ -161,18 +161,18 @@ export function HeroSlideshowCard({
               type="button"
               onClick={next}
               aria-label="Slide foto berikutnya"
-              className="absolute top-1/2 right-2.5 z-30 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/55 text-white backdrop-blur-xs transition-colors hover:bg-slate-950/80 focus-visible:outline-2 focus-visible:outline-white sm:right-3"
+              className="absolute top-[34%] right-2.5 z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white backdrop-blur-xs transition-colors hover:bg-slate-950/85 focus-visible:outline-2 focus-visible:outline-white sm:top-1/2 sm:right-3"
             >
               <ChevronRight className="size-5" aria-hidden="true" />
             </button>
           </>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-2 p-4 text-white sm:p-5">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1.5 p-3.5 text-white sm:gap-2 sm:p-5">
           {(current.eyebrow || current.title || current.caption) && (
             <div className="max-w-xl">
               {current.eyebrow && (
-                <div className="text-[11px] font-bold tracking-widest text-amber-300 uppercase">
+                <div className="text-[10px] font-bold tracking-widest text-amber-300 uppercase sm:text-[11px]">
                   {current.eyebrow}
                 </div>
               )}
@@ -191,7 +191,7 @@ export function HeroSlideshowCard({
 
           {count > 1 && (
             <div
-              className="flex items-center gap-1.5 pt-0.5"
+              className="pointer-events-auto flex items-center gap-1.5 pt-0.5"
               role="tablist"
               aria-label="Pilih foto"
             >
