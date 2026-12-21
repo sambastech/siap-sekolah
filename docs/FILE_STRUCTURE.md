@@ -1133,6 +1133,7 @@ apps/web/src/
 │   │   └── types.ts                                # Tipe TypeScript & konstanta
 │   ├── landing/                                    # Fitur frontend landing
 │   │   ├── components/                             # Komponen UI internal modul
+│   │   │   ├── anti-monoton-themes-section.tsx     # Komponen UI internal
 │   │   │   ├── demo-showcase.tsx                   # Komponen UI internal
 │   │   │   ├── faq-section.tsx                     # Komponen UI internal
 │   │   │   ├── hero-highlights-ticker.tsx          # Komponen UI internal
