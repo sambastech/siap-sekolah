@@ -81,7 +81,7 @@ describe('PostgreSQL Row-Level Security (RLS) & Wildcard Subdomain Isolation (e2
 
     const okRes = await request(httpOf(app))
       .get('/api/me')
-      .set('Host', 'sma-alpha.siakad.sambastech.web.id')
+      .set('Host', 'sma-alpha.siapsekolah.sambastech.web.id')
       .set('Cookie', sessionA.cookie);
     expect(okRes.status).toBe(200);
     const okBody = okRes.body as { school: { id: string } };
@@ -89,12 +89,12 @@ describe('PostgreSQL Row-Level Security (RLS) & Wildcard Subdomain Isolation (e2
 
     const replayRes = await request(httpOf(app))
       .get('/api/me')
-      .set('Host', 'sma-beta.siakad.sambastech.web.id')
+      .set('Host', 'sma-beta.siapsekolah.sambastech.web.id')
       .set('Cookie', sessionA.cookie);
     expect(replayRes.status).toBe(401);
 
     const siteRes = await request(httpOf(app)).get(
-      '/api/public/blog/site-by-host?host=sma-alpha.siakad.sambastech.web.id',
+      '/api/public/blog/site-by-host?host=sma-alpha.siapsekolah.sambastech.web.id',
     );
     expect(siteRes.status).toBe(200);
     const siteBody = siteRes.body as { slug: string; status: string };

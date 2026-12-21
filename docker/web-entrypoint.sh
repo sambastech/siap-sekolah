@@ -5,7 +5,7 @@ esc() {
   printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
 
-DOMAIN_ESC=$(esc "${APP_DOMAIN:-siakad.sambastech.web.id}")
+DOMAIN_ESC=$(esc "${APP_DOMAIN:-siapsekolah.sambastech.web.id}")
 BRAND_ESC=$(esc "${APP_BRAND_NAME:-SIAP Sekolah}")
 BRAND_FULL_ESC=$(esc "${APP_BRAND_FULL_NAME:-SIAP (Sistem Informasi Akademik Portal) Sekolah}")
 COMPANY_ESC=$(esc "${APP_COMPANY_NAME:-Sambastech}")

@@ -8,14 +8,16 @@ import {
 
 export const SITE_URL = PRIMARY_ORIGIN;
 
-export const SEO_TITLE = `${BRAND.name} | Portal Manajemen Akademik Sekolah Indonesia`;
+export const SEO_TITLE = `${BRAND.name} | Portal Akademik dan Website Sekolah Indonesia`;
 
 export const SEO_DESCRIPTION =
-  'Kelola data siswa Dapodik, SPP, absensi, rapor, CBT, SPMB, dan website sekolah dalam satu portal SaaS terisolasi oleh Sambastech.';
+  'Kelola data siswa Dapodik, SPP, absensi, rapor, CBT, SPMB, dan 12 tema website sekolah anti-monoton dalam satu portal SaaS terisolasi oleh Sambastech.';
 
 export const REPO_URL = BRAND.sourceRepoUrl;
 
 export const DEMO_URL = schoolSubdomainUrl(DEMO_SCHOOL_SLUG, '/');
+
+export const PILOT_SCHOOL_URL = 'https://pusakanusantara.sch.id';
 
 export const CONTACT_EMAIL = 'halo@sambastech.web.id';
 
@@ -62,7 +64,7 @@ export const FALLBACK_SAAS_PLANS: readonly PublicSaasPlan[] = [
     code: 'starter',
     name: 'Starter',
     description:
-      'Untuk SD, MI, atau sekolah rintisan yang memulai digitalisasi data siswa, absensi, dan rapor.',
+      'Untuk SD, MI, atau sekolah rintisan yang memulai digitalisasi data siswa, absensi, rapor, dan website sekolah.',
     monthlyPrice: 250000,
     yearlyPrice: 2500000,
     maxStudents: 300,
@@ -149,7 +151,7 @@ export const MODULE_SHORT_LABELS: Record<string, string> = {
   academic: 'Akademik & Rapor',
   cbt: 'Ujian Online CBT',
   ppdb: 'SPMB Online',
-  blog: 'Website 10 Tema',
+  blog: 'Website 12 Tema & Galeri',
   hris: 'Kepegawaian & PTK',
   letters: 'Persuratan',
   discipline: 'Kedisiplinan & Poin',
@@ -174,6 +176,16 @@ export const LANDING_FAQS: readonly LandingFaqItem[] = [
     id: 'trial',
     q: 'Bagaimana alur masa trial gratis dan aktivasi akun sekolah?',
     a: `Setelah formulir pendaftaran dikirim, tim ${BRAND.company} memverifikasi data sekolah dalam 1 hari kerja dan mengirimkan alamat portal beserta akun admin melalui WhatsApp. Sekolah langsung dapat mencoba seluruh modul paket selama 14 hingga 30 hari tanpa kewajiban pembayaran di awal.`,
+  },
+  {
+    id: 'tema-anti-monoton',
+    q: 'Jika banyak sekolah berlangganan, apakah tampilan websitenya akan terlihat sama?',
+    a: 'Tidak. SIAP Sekolah menyediakan 12 tema bawaan lengkap dengan Hero Slideshow Foto, Galeri Lightbox, 8 palet warna 1-klik, dan 4 pasangan tipografi (384 variasi). Setiap sekolah baru otomatis menerima kombinasi tema berbeda sesuai jenjang dan bebas mengunggah foto atau memasang tema komunitas.',
+  },
+  {
+    id: 'pembayaran-zeny',
+    q: 'Bagaimana metode pembayaran langganan sekolah?',
+    a: 'Tagihan langganan diterbitkan otomatis setiap periode dengan tautan pembayaran online terintegrasi Zeny serta opsi transfer bank yang langsung tercatat di dasbor sekolah dan Super Admin.',
   },
   {
     id: 'keamanan-uupdp',

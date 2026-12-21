@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_DIR = path.join(WEB_DIR, 'dist');
 const GUIDE_DIR = path.join(WEB_DIR, 'src', 'features', 'system', 'guide');
-const SITE_ORIGIN = 'https://siakad.sambastech.web.id';
+const SITE_ORIGIN = 'https://siapsekolah.sambastech.web.id';
 
 const SOURCE_FILES = [
   'guide-article-selfhost.ts',
@@ -169,7 +169,7 @@ function buildLlmsTxt(articles, full) {
 
 ## Informasi Utama
 - Situs resmi: ${SITE_ORIGIN}/
-- Demo interaktif: https://demo.siakad.sambastech.web.id
+- Demo interaktif: https://demo.siapsekolah.sambastech.web.id
 - Galeri tema sekolah: ${SITE_ORIGIN}/tema
 - Panduan lengkap: ${SITE_ORIGIN}/panduan
 - Repositori GitHub: https://github.com/sambastech/siap-sekolah
@@ -178,7 +178,7 @@ function buildLlmsTxt(articles, full) {
 ## Keunggulan Utama
 - **Multi-Tenant Terisolasi (RLS)**: Setiap sekolah terisolasi penuh di level PostgreSQL Row-Level Security dengan sesi host-only per domain.
 - **Role & Permission (RBAC)**: Hak akses terpisah untuk Admin, Kepala Sekolah, Bendahara, Guru, Wali Kelas (termasuk pembatasan per kelas), Tata Usaha, serta Portal Siswa & Orang Tua.
-- **Template Website Sekolah & Domain .sch.id**: 10 tema bawaan (termasuk tema Madrasah Kemenag) + dukungan subdomain otomatis dan domain resmi .sch.id.
+- **Template Website Sekolah & Domain .sch.id**: 12 tema bawaan (termasuk tema Madrasah Kemenag) + dukungan subdomain otomatis dan domain resmi .sch.id.
 - **Cloud SaaS & Open Source**: Infrastruktur terkelola dengan backup harian otomatis, SSL wildcard, dan kode sumber terbuka AGPL-3.0.
 
 ## Daftar Panduan & Modul
@@ -207,7 +207,7 @@ function main() {
       heading: 'Galeri Tema Website Sekolah Gratis — SIAP Sekolah',
       title: 'Tema Website Sekolah Gratis & Siap Pakai — SIAP Sekolah',
       description:
-        'Pilih dan pasang tema website sekolah gratis untuk SD, SMP, SMA, SMK, dan Madrasah. Tersedia 10 tema bawaan dan tema komunitas yang bisa dikustomisasi bebas.',
+        'Pilih dan pasang tema website sekolah gratis untuk SD, SMP, SMA, SMK, dan Madrasah. Tersedia 12 tema bawaan dan tema komunitas yang bisa dikustomisasi bebas.',
       url: `${SITE_ORIGIN}/tema`,
       breadcrumbs: [
         { name: 'Beranda', url: `${SITE_ORIGIN}/` },

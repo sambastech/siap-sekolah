@@ -78,7 +78,7 @@ describe('SIAP Sekolah SaaS & Super Admin Control Plane (e2e)', () => {
 
     const onSubdomain = await request(httpOf(app))
       .get(`/api/${SA}/sa/auth/probe`)
-      .set('Host', 'pusaka.siakad.sambastech.web.id');
+      .set('Host', 'pusaka.siapsekolah.sambastech.web.id');
     expect(onSubdomain.status).toBe(404);
 
     const validProbe = await request(httpOf(app)).get(`/api/${SA}/sa/auth/probe`);
@@ -170,28 +170,28 @@ describe('SIAP Sekolah SaaS & Super Admin Control Plane (e2e)', () => {
 
     const impAccept = await request(httpOf(app))
       .post('/api/auth/impersonate/accept')
-      .set('Host', 'pusaka-nusantara.siakad.sambastech.web.id')
+      .set('Host', 'pusaka-nusantara.siapsekolah.sambastech.web.id')
       .send({ token: impToken });
     expect(impAccept.status).toBe(200);
     const schoolCookie = extractCookies(impAccept);
 
     const meRes = await request(httpOf(app))
       .get('/api/me')
-      .set('Host', 'pusaka-nusantara.siakad.sambastech.web.id')
+      .set('Host', 'pusaka-nusantara.siapsekolah.sambastech.web.id')
       .set('Cookie', schoolCookie);
     expect(meRes.status).toBe(200);
     expect((meRes.body as { impersonation?: { active: boolean } }).impersonation?.active).toBe(true);
 
     const st1 = await request(httpOf(app))
       .post('/api/core/students')
-      .set('Host', 'pusaka-nusantara.siakad.sambastech.web.id')
+      .set('Host', 'pusaka-nusantara.siapsekolah.sambastech.web.id')
       .set('Cookie', schoolCookie)
       .send({ nis: '2026001', name: 'Siswa Satu', gender: 'MALE' });
     expect(st1.status).toBe(201);
 
     const st2 = await request(httpOf(app))
       .post('/api/core/students')
-      .set('Host', 'pusaka-nusantara.siakad.sambastech.web.id')
+      .set('Host', 'pusaka-nusantara.siapsekolah.sambastech.web.id')
       .set('Cookie', schoolCookie)
       .send({ nis: '2026002', name: 'Siswa Dua', gender: 'FEMALE' });
     expect(st2.status).toBe(403);
@@ -199,7 +199,7 @@ describe('SIAP Sekolah SaaS & Super Admin Control Plane (e2e)', () => {
 
     const impStop = await request(httpOf(app))
       .post('/api/auth/impersonate/stop')
-      .set('Host', 'pusaka-nusantara.siakad.sambastech.web.id')
+      .set('Host', 'pusaka-nusantara.siapsekolah.sambastech.web.id')
       .set('Cookie', schoolCookie);
     expect(impStop.status).toBe(200);
 

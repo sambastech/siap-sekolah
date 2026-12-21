@@ -9,7 +9,7 @@ Dokumen ini adalah runbook operasional untuk menjalankan **SIAP (Sistem Informas
 | Komponen | Lokasi | Keterangan |
 |---|---|---|
 | Aplikasi Web & API (Docker Compose) | `manggisvps` (`100.102.216.122` / `43.156.69.246`) | Dokploy stack: `web`, `api`, `db` (PostgreSQL 17) |
-| Reverse Proxy & Wildcard TLS | Traefik bawaan Dokploy (`dokploy-network`) | ACME DNS-01 Cloudflare untuk `siakad.sambastech.web.id` & `*.siakad.sambastech.web.id` |
+| Reverse Proxy & Wildcard TLS | Traefik bawaan Dokploy (`dokploy-network`) | ACME DNS-01 Cloudflare untuk `siapsekolah.sambastech.web.id` & `*.siapsekolah.sambastech.web.id` |
 | Persistent Upload Storage | Docker volume `api_storage` -> `/app/apps/api/storage` | Wajib ada agar foto/dokumen sekolah tidak hilang saat rebuild |
 | Backup Harian (Latest Only) | `manggavps` (`100.97.73.46`) `/srv/backup/siap-sekolah/` | SFTP user `bkmanggis` via `scripts/backup-to-manggavps.sh` (**bukan R2**) |
 | WhatsApp Gateway | Fonnte API (`FONNTE_TOKEN`) | Outbox DB-backed (`wa_outbox`), tanpa Redis |
@@ -38,9 +38,9 @@ Di zone Cloudflare `sambastech.web.id`, tambahkan 2 record (DNS only / abu-abu a
 3. Isi Environment Variables di Dokploy (generate seluruh secret dengan `openssl rand -hex 32`):
    ```env
    NODE_ENV=production
-   APP_DOMAIN=siakad.sambastech.web.id
-   PUBLIC_APP_DOMAIN=siakad.sambastech.web.id
-   PUBLIC_APP_ORIGIN=https://siakad.sambastech.web.id
+   APP_DOMAIN=siapsekolah.sambastech.web.id
+   PUBLIC_APP_DOMAIN=siapsekolah.sambastech.web.id
+   PUBLIC_APP_ORIGIN=https://siapsekolah.sambastech.web.id
    SELF_HOSTED=false
 
    POSTGRES_DB=siap_sekolah
@@ -80,16 +80,16 @@ Di zone Cloudflare `sambastech.web.id`, tambahkan 2 record (DNS only / abu-abu a
    http:
      routers:
        siap-sekolah-main:
-         rule: Host(`siakad.sambastech.web.id`) || HostRegexp(`^[a-z0-9-]+\.siakad\.sambastech\.web\.id$`)
+         rule: Host(`siapsekolah.sambastech.web.id`) || HostRegexp(`^[a-z0-9-]+\.siakad\.sambastech\.web\.id$`)
          entryPoints:
            - websecure
          service: siap-sekolah-web
          tls:
            certResolver: cloudflare
            domains:
-             - main: siakad.sambastech.web.id
+             - main: siapsekolah.sambastech.web.id
                sans:
-                 - "*.siakad.sambastech.web.id"
+                 - "*.siapsekolah.sambastech.web.id"
 
      services:
        siap-sekolah-web:
@@ -123,20 +123,20 @@ docker compose -f docker-compose.prod.yml -f docker-compose.dokploy.yml exec api
 ```
 
 **Wajib:**
-- Simpan email, password, URL rahasia (`https://siakad.sambastech.web.id/<SUPERADMIN_PATH>`), dan TOTP secret/URI **hanya di Vaultwarden** (`warden`).
+- Simpan email, password, URL rahasia (`https://siapsekolah.sambastech.web.id/<SUPERADMIN_PATH>`), dan TOTP secret/URI **hanya di Vaultwarden** (`warden`).
 - Scan TOTP URI di aplikasi authenticator, lalu uji login 1 langkah (email + password + 6 digit TOTP) dari browser.
 
 ---
 
 ## 5. Onboarding Pilot Pertama: `pusakanusantara.sch.id`
 
-1. Sekolah mendaftar lewat formulir di `https://siakad.sambastech.web.id/#daftar` (atau dibuat langsung dari menu **Sekolah** di panel Super Admin):
+1. Sekolah mendaftar lewat formulir di `https://siapsekolah.sambastech.web.id/#daftar` (atau dibuat langsung dari menu **Sekolah** di panel Super Admin):
    - Nama: `SMA Pusaka Nusantara`
-   - Slug subdomain: `pusaka-nusantara` -> aktif di `https://pusaka-nusantara.siakad.sambastech.web.id`
+   - Slug subdomain: `pusaka-nusantara` -> aktif di `https://pusaka-nusantara.siapsekolah.sambastech.web.id`
    - Domain kustom: `pusakanusantara.sch.id` (centang *Butuh bantuan pendaftaran .sch.id*)
 2. Klik **Approve** di menu **Pendaftaran** -> sistem otomatis membuat sekolah, akun admin awal, paket langganan trial, serta mengantrekan pesan WA kredensial.
 3. Setelah domain `pusakanusantara.sch.id` aktif di PANDI/registrar:
-   - Arahkan DNS `A @ -> 43.156.69.246` dan `CNAME www -> siakad.sambastech.web.id`.
+   - Arahkan DNS `A @ -> 43.156.69.246` dan `CNAME www -> siapsekolah.sambastech.web.id`.
    - Buka **Sekolah -> SMA Pusaka Nusantara -> tab Domain**, catat registrar, tanggal kedaluwarsa, status dikelola SA, lalu klik **Verifikasi DNS**.
    - Tambahkan router Traefik untuk domain kustom (HTTP-01 `letsencrypt`):
      ```yaml
@@ -178,16 +178,16 @@ Sesuai kebijakan backup Sambastech, backup disimpan **terbaru saja** di `manggav
 
 ```bash
 # Cek health API
-curl -fsS https://siakad.sambastech.web.id/api/health
+curl -fsS https://siapsekolah.sambastech.web.id/api/health
 
 # Cek publik paket SaaS
-curl -fsS https://siakad.sambastech.web.id/api/public/saas/plans
+curl -fsS https://siapsekolah.sambastech.web.id/api/public/saas/plans
 
 # Pastikan jalur Super Admin salah mengembalikan 404 + X-Robots-Tag: noindex, nofollow
-curl -i https://siakad.sambastech.web.id/api/bukan-sa/sa/auth/probe
+curl -i https://siapsekolah.sambastech.web.id/api/bukan-sa/sa/auth/probe
 
 # Pastikan jalur Super Admin di subdomain sekolah mengembalikan 404
-curl -i https://pusaka-nusantara.siakad.sambastech.web.id/api/<SUPERADMIN_PATH>/sa/auth/probe
+curl -i https://pusaka-nusantara.siapsekolah.sambastech.web.id/api/<SUPERADMIN_PATH>/sa/auth/probe
 
 # Verifikasi RLS aktif di PostgreSQL (harus >= 86 tabel)
 docker compose -f docker-compose.prod.yml -f docker-compose.dokploy.yml exec db \

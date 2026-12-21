@@ -36,7 +36,7 @@ services:
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       DATABASE_URL: postgresql://siap_app:${SIAP_APP_PASSWORD}@db:5432/${POSTGRES_DB:-siap_sekolah}?schema=public
       MIGRATION_DATABASE_URL: postgresql://${POSTGRES_USER:-siap_migrate}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-siap_sekolah}?schema=public
-      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siapsekolah.sambastech.web.id}
       APP_BRAND_NAME: ${APP_BRAND_NAME:-SIAP Sekolah}
       APP_BRAND_FULL_NAME: ${APP_BRAND_FULL_NAME:-SIAP (Sistem Informasi Akademik Portal) Sekolah}
       APP_COMPANY_NAME: ${APP_COMPANY_NAME:-Sambastech}
@@ -76,7 +76,7 @@ services:
     networks:
       - app_net
     environment:
-      APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      APP_DOMAIN: ${APP_DOMAIN:-siapsekolah.sambastech.web.id}
       APP_BRAND_NAME: ${APP_BRAND_NAME:-SIAP Sekolah}
       APP_BRAND_FULL_NAME: ${APP_BRAND_FULL_NAME:-SIAP (Sistem Informasi Akademik Portal) Sekolah}
       APP_COMPANY_NAME: ${APP_COMPANY_NAME:-Sambastech}

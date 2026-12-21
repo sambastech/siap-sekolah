@@ -16,7 +16,7 @@ const ACADEMIC_TAGS = [
   'Ujian Online CBT',
 ];
 
-const FINANCE_TAGS = ['Tagihan & SPP', 'Rekap Tunggakan', 'Tabungan Siswa', 'Laporan Kas'];
+const FINANCE_TAGS = ['Tagihan & SPP', 'Pembayaran Zeny', 'Tabungan Siswa', 'Laporan Kas'];
 
 const ATTENDANCE_TAGS = [
   'Absensi Harian',
@@ -25,7 +25,7 @@ const ATTENDANCE_TAGS = [
   'Agenda Persuratan',
 ];
 
-const WEBSITE_TAGS = ['10 Tema Resmi', 'SPMB Online', 'Berita & Profil', 'Buku Tamu QR'];
+const WEBSITE_TAGS = ['12 Tema Resmi', 'Slideshow & Galeri', 'SPMB Online', 'Upload Foto Langsung'];
 
 const STUDENT_AFFAIRS_TAGS = [
   'Kedisiplinan & Poin',
@@ -58,13 +58,13 @@ export function ModulesBentoSection() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <article className="flex flex-col justify-between rounded-xl bg-[#1e3a8a] p-6 text-white shadow-sm sm:p-8 lg:col-span-7">
+          <article className="flex flex-col justify-between rounded-2xl bg-[#14377a] p-6 text-white shadow-sm sm:p-8 lg:col-span-7">
             <div>
               <span className="inline-flex size-10 items-center justify-center rounded-lg bg-white/15 text-white">
                 <BookOpen className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-bold tracking-tight text-white">
-                Akademik &amp; Rapor
+                Akademik, Dapodik &amp; Ujian CBT
               </h3>
               <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-slate-200 sm:text-base">
                 Kelola data induk peserta didik sesuai struktur Dapodik, rombongan belajar, input
@@ -76,7 +76,7 @@ export function ModulesBentoSection() {
               {ACADEMIC_TAGS.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg bg-white/12 px-3 py-1 text-xs font-medium text-white"
+                  className="rounded-md bg-white/12 px-3 py-1 text-xs font-medium text-white"
                 >
                   {tag}
                 </span>
@@ -84,24 +84,25 @@ export function ModulesBentoSection() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-5">
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-5">
             <div>
-              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#1e3a8a]/8 text-[#1e3a8a]">
+              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#14377a]/8 text-[#14377a]">
                 <Wallet className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
-                Keuangan SPP &amp; Tabungan
+                Keuangan SPP &amp; Tagihan Otomatis
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Susun tagihan SPP rutin, potongan biaya, pencatatan pembayaran kasir, rekap
-                tunggakan per kelas, dan rekening tabungan siswa yang transparan bagi orang tua.
+                Susun tagihan SPP rutin, potongan biaya, pembayaran kasir maupun tautan bayar Zeny,
+                rekap tunggakan per kelas, dan rekening tabungan siswa yang transparan bagi orang
+                tua.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               {FINANCE_TAGS.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
                 >
                   {tag}
                 </span>
@@ -109,9 +110,9 @@ export function ModulesBentoSection() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-4">
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-4">
             <div>
-              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#1e3a8a]/8 text-[#1e3a8a]">
+              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#14377a]/8 text-[#14377a]">
                 <ClipboardCheck className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-lg font-bold tracking-tight text-slate-900">
@@ -126,7 +127,7 @@ export function ModulesBentoSection() {
               {ATTENDANCE_TAGS.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
                 >
                   {tag}
                 </span>
@@ -134,26 +135,26 @@ export function ModulesBentoSection() {
             </div>
           </article>
 
-          <article className="rounded-xl border border-slate-200 bg-slate-100 p-6 sm:p-7 lg:col-span-8">
+          <article className="rounded-2xl border border-slate-200 bg-slate-100 p-6 sm:p-7 lg:col-span-8">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
               <div className="flex flex-col justify-between md:col-span-7">
                 <div>
-                  <span className="inline-flex size-10 items-center justify-center rounded-lg bg-white text-[#1e3a8a] shadow-xs">
+                  <span className="inline-flex size-10 items-center justify-center rounded-lg bg-white text-[#14377a] shadow-xs">
                     <Globe className="size-5" strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <h3 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
-                    Website Sekolah 10 Tema &amp; SPMB
+                    Website 12 Tema, Galeri &amp; SPMB
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    Publikasikan profil sekolah, berita, buku tamu QR, dan formulir SPMB online
-                    dengan 10 pilihan tema resmi untuk SD, SMP, SMA, SMK, hingga Madrasah.
+                    Publikasikan profil sekolah, kartu slideshow foto, galeri Lightbox, berita, buku
+                    tamu QR, dan formulir SPMB online dengan 12 tema resmi anti-monoton.
                   </p>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {WEBSITE_TAGS.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                      className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
                     >
                       {tag}
                     </span>
@@ -162,9 +163,9 @@ export function ModulesBentoSection() {
                 <div className="mt-5">
                   <Link
                     to="/tema"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1e3a8a] transition-colors hover:text-[#1d4ed8]"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14377a] transition-colors hover:text-[#1d4ed8]"
                   >
-                    <span>Lihat Galeri 10 Tema</span>
+                    <span>Lihat 12 Tema</span>
                     <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 </div>
@@ -172,20 +173,20 @@ export function ModulesBentoSection() {
 
               <div className="md:col-span-5">
                 <img
-                  src="https://picsum.photos/seed/school-admin-meeting-office/800/500"
-                  alt="Rapat koordinasi tata usaha dan pimpinan sekolah di ruang administrasi"
-                  width={800}
-                  height={500}
+                  src="/images/landing-themes.jpg"
+                  alt="Pratinjau variasi tampilan website sekolah pada laptop dan tablet"
+                  width={1280}
+                  height={720}
                   loading="lazy"
-                  className="aspect-[16/10] w-full rounded-xl bg-slate-200 object-cover"
+                  className="aspect-[16/10] w-full rounded-xl bg-slate-200 object-cover shadow-xs"
                 />
               </div>
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-6">
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-6">
             <div>
-              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#1e3a8a]/8 text-[#1e3a8a]">
+              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#14377a]/8 text-[#14377a]">
                 <ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-lg font-bold tracking-tight text-slate-900">
@@ -201,7 +202,7 @@ export function ModulesBentoSection() {
               {STUDENT_AFFAIRS_TAGS.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
                 >
                   {tag}
                 </span>
@@ -209,9 +210,9 @@ export function ModulesBentoSection() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-6">
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:col-span-6">
             <div>
-              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#1e3a8a]/8 text-[#1e3a8a]">
+              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-[#14377a]/8 text-[#14377a]">
                 <Smartphone className="size-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-lg font-bold tracking-tight text-slate-900">
@@ -226,7 +227,7 @@ export function ModulesBentoSection() {
               {PORTAL_TAGS.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
                 >
                   {tag}
                 </span>

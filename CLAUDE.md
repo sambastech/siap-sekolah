@@ -6,7 +6,7 @@ Aturan kerja wajib untuk pengembangan **SIAP (Sistem Informasi Akademik Portal) 
 - **Backend:** NestJS 12 (TypeScript ESM, import relatif `.js`) + Prisma 7 (`@prisma/adapter-pg`) + PostgreSQL 17+.
 - **Frontend:** React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui + TanStack Query.
 - **Tanpa Redis:** Sesi dan antrean notifikasi WA (`wa_outbox`) disimpan persisten di PostgreSQL.
-- **Deploy Produksi:** Dokploy di `manggisvps` + Traefik wildcard `*.siakad.sambastech.web.id` (DNS-01 Cloudflare) + custom domain `.sch.id` per sekolah. Backup harian (`pg_dump` + volume `api_storage`) ke `manggavps /srv/backup/siap-sekolah/` (BUKAN R2).
+- **Deploy Produksi:** Dokploy di `manggisvps` + Traefik wildcard `*.siapsekolah.sambastech.web.id` (DNS-01 Cloudflare) + custom domain `.sch.id` per sekolah. Backup harian (`pg_dump` + volume `api_storage`) ke `manggavps /srv/backup/siap-sekolah/` (BUKAN R2).
 
 ## Aturan Multi-Tenant & Keamanan (WAJIB)
 1. **PostgreSQL RLS Wajib Aktif:** Role runtime `siap_app` (`NOSUPERUSER NOBYPASSRLS`) wajib dipakai `DATABASE_URL`; role `siap_migrate` hanya untuk migrasi & seed (`MIGRATION_DATABASE_URL`). Seluruh tabel ber-`school_id` wajib `FORCE ROW LEVEL SECURITY`.

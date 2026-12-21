@@ -1,6 +1,6 @@
 import type { DocArticle } from '@/features/system/guide/guide-types';
 
-const SITE_ORIGIN = 'https://siakad.sambastech.web.id';
+const SITE_ORIGIN = 'https://siapsekolah.sambastech.web.id';
 
 export function buildGuideJsonLd(
   article: DocArticle | undefined,

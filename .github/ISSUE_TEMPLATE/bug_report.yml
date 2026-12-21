@@ -52,7 +52,7 @@ body:
     attributes:
       label: Cara Pemasangan
       options:
-        - SIAP Sekolah Cloud SaaS (siakad.sambastech.web.id)
+        - SIAP Sekolah Cloud SaaS (siapsekolah.sambastech.web.id)
         - Self-host Docker / Dokploy / Reverse Proxy
         - Pengembangan lokal (pnpm dev)
         - Lainnya

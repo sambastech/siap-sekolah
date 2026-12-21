@@ -3,12 +3,12 @@ services:
     volumes:
       - api_storage:/app/apps/api/storage
     environment:
-      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      PUBLIC_APP_DOMAIN: ${APP_DOMAIN:-siapsekolah.sambastech.web.id}
       SELF_HOSTED: 'false'
 
   web:
     environment:
-      APP_DOMAIN: ${APP_DOMAIN:-siakad.sambastech.web.id}
+      APP_DOMAIN: ${APP_DOMAIN:-siapsekolah.sambastech.web.id}
       SELF_HOSTED: 'false'
     networks:
       app_net: {}

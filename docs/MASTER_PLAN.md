@@ -16,13 +16,13 @@
 | **A3** | Model Paket & Harga | **Paket Tier** (Starter / Pro / Enterprise: bundling modul + kuota siswa, siklus Bulanan & Tahunan) + **override modul per sekolah** oleh Super Admin. |
 | **A4** | Onboarding & Trial | **Self-service Signup** di landing page → antrean **Approval Super Admin** → 1-klik auto-provision sekolah + akun admin + Trial (14/30 hari) + kirim kredensial; SA tetap bisa tambah sekolah manual. |
 | **A5** | Hierarki Yayasan | **Siapkan skema DB Yayasan (`organizations`) sejak awal** (nullable `organization_id` di `schools` + tabel anggota), UI Dashboard Yayasan masuk **Fase 2**. |
-| **A6** | Routing Domain | **Wildcard Subdomain** per sekolah (`slug.siakad.sambastech.web.id`) + **Custom Domain `.sch.id` white-label** (dikelola/didaftarkan oleh SA, termasuk tracking masa aktif domain). Pilot pertama: **`pusakanusantara.sch.id`**. |
+| **A6** | Routing Domain | **Wildcard Subdomain** per sekolah (`slug.siapsekolah.sambastech.web.id`) + **Custom Domain `.sch.id` white-label** (dikelola/didaftarkan oleh SA, termasuk tracking masa aktif domain). Pilot pertama: **`pusakanusantara.sch.id`**. |
 | **A7** | Isolasi Data DB | **PostgreSQL Row-Level Security (RLS) penuh** di seluruh 85 tabel tenant (role DB non-superuser `siap_app` + `SET LOCAL app.school_id` via Prisma 7 extension) sejak **Fase 0**. |
 | **A8** | Keamanan Super Admin | **Hardening penuh ala SIAP-ABSEN**: tabel & cookie sesi `super_admins` terpisah (hanya hidup di central host, 404 di subdomain sekolah), **Secret URL path** + `noindex`, **wajib 2FA TOTP (RFC6238)**, **Impersonation 60 menit** ber-banner & audit, IP Allowlist opsional via env / Cloudflare Access. |
 | **A9** | Scope SA & Payment | **Fase 1:** Core SA lengkap + Invoice PDF/PPN + Transfer Manual (Mark Paid) + **WA Gateway Fonnte & Editor Template Pesan Global**. **Fase 2:** Payment Gateway **`usezeny.com`** (`@usezeny/node` — BUKAN Midtrans) + CRM + Landing Editor. |
 | **A10** | Modul Sekolah | **Bawa 18 modul operasional bawaan apa adanya** (diatur lewat Paket Tier & toggle SA); fitur tambahan sekolah (Rapor Kurikulum Merdeka, bayar SPP siswa online via Zeny, WA absensi/tagihan ke orang tua) masuk **Fase 2**. |
 | **A11** | Infra, Queue & Demo | Deploy di **`manggisvps`** (Dokploy + Traefik wildcard DNS-01 Cloudflare) + PostgreSQL 17 + **DB-backed WA Outbox Queue** (tanpa Redis) + Backup harian ke **`manggavps /srv/backup`** (bukan R2) + **1 Tenant Demo publik auto-reset** (`demo.<domain>`). |
-| **A12** | Brand & Desain | Brand **`SIAP Sekolah`** (*Sistem Informasi Akademik Portal Sekolah*), repo `sambastech/siap-sekolah`, domain awal `siakad.sambastech.web.id` (1-env `PUBLIC_APP_DOMAIN` untuk ganti domain nanti), desain modern-bersih selaras ekosistem `siapabsen.com`. |
+| **A12** | Brand & Desain | Brand **`SIAP Sekolah`** (*Sistem Informasi Akademik Portal Sekolah*), repo `sambastech/siap-sekolah`, domain awal `siapsekolah.sambastech.web.id` (1-env `PUBLIC_APP_DOMAIN` untuk ganti domain nanti), desain modern-bersih selaras ekosistem `siapabsen.com`. |
 
 ---
 
@@ -43,7 +43,7 @@
 - **Audit & ganti semua string `"SIMSchool"` / `"simschool"`** di backend (termasuk pesan error di `domains.service.ts` baris 130 & 196, kop default, email/notif) dan frontend melalui **1 sumber kebenaran terpusat**:
   - `apps/api/src/config/brand.ts`
   - `apps/web/src/config/brand.ts`
-  - Env override: `APP_BRAND_NAME="SIAP Sekolah"`, `APP_BRAND_TAGLINE="Sistem Informasi Akademik Portal Sekolah"`, `PUBLIC_APP_DOMAIN="siakad.sambastech.web.id"`, `SUPPORT_WA_NUMBER`, `SOURCE_REPO_URL`.
+  - Env override: `APP_BRAND_NAME="SIAP Sekolah"`, `APP_BRAND_TAGLINE="Sistem Informasi Akademik Portal Sekolah"`, `PUBLIC_APP_DOMAIN="siapsekolah.sambastech.web.id"`, `SUPPORT_WA_NUMBER`, `SOURCE_REPO_URL`.
 
 ---
 
@@ -55,7 +55,7 @@
 flowchart TD
     Req["HTTP Request (HTTPS via Traefik manggisvps)"] --> Host["TenantHostMiddleware (Host Resolution)"]
 
-    Host -->|"Host == PUBLIC_APP_DOMAIN<br/>(siakad.sambastech.web.id)"| Central["Central Mode"]
+    Host -->|"Host == PUBLIC_APP_DOMAIN<br/>(siapsekolah.sambastech.web.id)"| Central["Central Mode"]
     Host -->|"Host == <slug>.PUBLIC_APP_DOMAIN<br/>(demo / sman1.siakad...)"| Sub["Resolve schools.slug = <slug>"]
     Host -->|"Host == custom_domain<br/>(pusakanusantara.sch.id)"| Custom["Resolve schools.custom_domain<br/>(verified_at IS NOT NULL)"]
 
@@ -120,8 +120,8 @@ Berdasarkan verifikasi [prisma.service.ts](file:///home/fai/.gemini/antigravity/
      - Metrik SaaS (MRR, ARR, Churn, Funnel, Signups, Invoices, Plans) dibaca langsung dari **tabel global SaaS** (tanpa perlu iterasi RLS).
      - Metrik operasional per sekolah (jumlah siswa aktif, aktivitas terakhir, daftar user sekolah) diakses lewat helper `prisma.forSchool(schoolId, tx => ...)` yang menyetel `SET LOCAL app.school_id` secara eksplisit per sekolah — persis aturan CLAUDE.md #7 di `siap-absen`.
 4. **Penanganan Cookie Lintas Host (Anti-Bentrok Sesi):**
-   - Cookie staf (`siap_session`), portal siswa (`siap_portal_session`), dan Super Admin (`siap_sa_session`) memakai atribut **host-only** (TANPA `Domain=.siakad.sambastech.web.id`), `HttpOnly`, `Secure`, `SameSite=Lax`.
-   - Hasilnya: sesi di `pusakanusantara.sch.id`, `demo.siakad.sambastech.web.id`, dan `siakad.sambastech.web.id` (Super Admin) terisolasi sempurna di level browser sekaligus divalidasi ulang di server (`session.schoolId === req.hostContext.schoolId`).
+   - Cookie staf (`siap_session`), portal siswa (`siap_portal_session`), dan Super Admin (`siap_sa_session`) memakai atribut **host-only** (TANPA `Domain=.siapsekolah.sambastech.web.id`), `HttpOnly`, `Secure`, `SameSite=Lax`.
+   - Hasilnya: sesi di `pusakanusantara.sch.id`, `demo.siapsekolah.sambastech.web.id`, dan `siapsekolah.sambastech.web.id` (Super Admin) terisolasi sempurna di level browser sekaligus divalidasi ulang di server (`session.schoolId === req.hostContext.schoolId`).
 
 ---
 
@@ -165,7 +165,7 @@ Tambahkan kolom operasional SaaS & domain pada tabel `schools`:
 
 ## 5. Rancangan Panel Super Admin (Parity SIAP-ABSEN)
 
-Panel diakses di `https://siakad.sambastech.web.id/<SUPERADMIN_PATH>` (default env mis. `sa-portal-<acak>`, wajib diganti di prod, bukan `/platform` atau `/admin`).
+Panel diakses di `https://siapsekolah.sambastech.web.id/<SUPERADMIN_PATH>` (default env mis. `sa-portal-<acak>`, wajib diganti di prod, bukan `/platform` atau `/admin`).
 
 ### 5.1 Autentikasi & Gate Keamanan
 1. **Middleware `SuperAdminGate`**:
@@ -219,8 +219,8 @@ export interface PaymentGatewayPort {
 - **Identitas & Estetika:** Selaras dengan bahasa desain **`siapabsen.com`** — bersih, modern, kontras tinggi, tipografi tajam (`Plus Jakarta Sans` + `Inter`), tanpa tampilan template generik.
   - **Central Landing & Panel Super Admin:** Palet **Indigo/Navy (`#1e3a8a` / `#4f46e5`) + Slate bersih + aksen Emerald/Amber** untuk status bisnis.
   - **Aplikasi Sekolah & 10 Tema Website Sekolah:** Tetap mengikuti warna branding dinamis masing-masing sekolah (`schools.primary_color` & `accent_color`).
-- **Struktur Landing Page (`https://siakad.sambastech.web.id/`):**
-  1. Hero value proposition **SIAP Sekolah** (*Sistem Informasi Akademik Portal Sekolah*) + 2 CTA jelas: **"Daftar Trial Gratis"** (scroll ke form signup) & **"Coba Demo Langsung"** (buka `https://demo.siakad.sambastech.web.id/`).
+- **Struktur Landing Page (`https://siapsekolah.sambastech.web.id/`):**
+  1. Hero value proposition **SIAP Sekolah** (*Sistem Informasi Akademik Portal Sekolah*) + 2 CTA jelas: **"Daftar Trial Gratis"** (scroll ke form signup) & **"Coba Demo Langsung"** (buka `https://demo.siapsekolah.sambastech.web.id/`).
   2. Showcase 18 modul dikelompokkan rapi (Akademik & Rapor, Keuangan & Tabungan, Absensi & Kepegawaian, SPMB & Website Sekolah 10 Tema, Kesiswaan & Sekolah Aman, Portal Siswa/Orang Tua).
   3. **Tabel Paket & Harga (dinamis dari tabel `plans`)** dengan toggle **Bulanan / Tahunan** + highlight bantuan pendaftaran domain **`.sch.id`**.
   4. **Formulir Pendaftaran Sekolah Self-Service** (nama sekolah, jenjang, NPSN, pilihan slug subdomain, opsi centang *"Saya ingin dibantu daftarkan domain `.sch.id`"*, paket pilihan, nama & nomor WA PIC) → `POST /api/public/signups` (rate-limited + honeypot anti-bot).
@@ -240,8 +240,8 @@ export interface PaymentGatewayPort {
   2. `api`: NestJS 12 (`NODE_ENV=production`, `API_PORT=4000`, `DATABASE_URL` pakai role **`siap_app`**, `MIGRATION_DATABASE_URL` pakai role **`siap_migrate`**), **wajib mount volume persisten `api_storage:/app/apps/api/storage`**.
   3. `web`: React 19 + Nginx reverse proxy (`/api/*` → `api:4000`), terhubung ke `dokploy-network`.
 - **Routing Traefik & SSL:**
-  - Rule 1 (Central + Wildcard Subdomain): `Host('siakad.sambastech.web.id') || HostRegexp('^.+\\.siakad\\.sambastech\\.web\\.id$')` dengan cert resolver **Let's Encrypt DNS-01 Cloudflare** (persis `*.siapabsen.com`).
-  - Rule 2 (Custom Domain `.sch.id` klien, mis. `pusakanusantara.sch.id`): ditambahkan sebagai domain di Dokploy (TLS otomatis Let's Encrypt HTTP-01) setelah DNS `A`/`CNAME` diarahkan ke `43.156.69.246` / `siakad.sambastech.web.id`, lalu diverifikasi 1-klik di tab Domain panel Super Admin.
+  - Rule 1 (Central + Wildcard Subdomain): `Host('siapsekolah.sambastech.web.id') || HostRegexp('^.+\\.siakad\\.sambastech\\.web\\.id$')` dengan cert resolver **Let's Encrypt DNS-01 Cloudflare** (persis `*.siapabsen.com`).
+  - Rule 2 (Custom Domain `.sch.id` klien, mis. `pusakanusantara.sch.id`): ditambahkan sebagai domain di Dokploy (TLS otomatis Let's Encrypt HTTP-01) setelah DNS `A`/`CNAME` diarahkan ke `43.156.69.246` / `siapsekolah.sambastech.web.id`, lalu diverifikasi 1-klik di tab Domain panel Super Admin.
 
 ### 7.2 Strategi Backup (Kebijakan Backup Fai)
 - **Tujuan:** **`manggavps /srv/backup/siap-sekolah/`** via SFTP (BUKAN Cloudflare R2 — R2 dijaga khusus live HACCP).
@@ -279,11 +279,11 @@ Setiap fase wajib lulus **Definition of Done (DoD)**: `pnpm lint` + `pnpm typech
 1. Redesign **Landing Page `SIAP Sekolah`** selaras ekosistem `siapabsen.com`: hero, 18 modul, tabel paket dinamis (bulanan/tahunan), form signup self-service (termasuk opsi bantuan `.sch.id`), tautan Demo, halaman Privasi/S&K, footer AGPL-3.0.
 2. Bangun **Panel Super Admin React** (8 menu lengkap di `/<SUPERADMIN_PATH>/*`) menggantikan `/platform` lama: Login 2FA, Dashboard Bisnis + Peta, Antrean Signups, Daftar & Detail Sekolah (6 tab + tombol Impersonate + manajemen `.sch.id`), Paket & Langganan, Invoice & Cetak PDF, WA Fonnte & Template Editor, Audit Log + CSV, Pengaturan Sistem.
 3. Tambahkan **Banner Impersonation** (merah/amber persisten di topbar sekolah dengan hitung mundur & tombol *"Akhiri Sesi Impersonation"*) serta **Halaman Sekolah Ditangguhkan** yang informatif.
-4. Setup **Tenant Demo Auto-Reset** (`demo.siakad.sambastech.web.id`, reset tiap 24 jam, `is_demo = true`).
+4. Setup **Tenant Demo Auto-Reset** (`demo.siapsekolah.sambastech.web.id`, reset tiap 24 jam, `is_demo = true`).
 - **Gate Fase 1B:** Build Vite bersih + verifikasi E2E Playwright di semua surface (Landing → Signup → SA Login 2FA → Approve → Impersonate sekolah → Login sekolah di subdomain → Portal siswa → Suspended 403).
 
 ### Fase 1C — Deploy Produksi `manggisvps` & Onboarding Pilot `pusakanusantara.sch.id` (~1–2 hari)
-1. Provision Dokploy project di `manggisvps` + wildcard DNS Cloudflare `*.siakad.sambastech.web.id` + `siakad.sambastech.web.id`.
+1. Provision Dokploy project di `manggisvps` + wildcard DNS Cloudflare `*.siapsekolah.sambastech.web.id` + `siapsekolah.sambastech.web.id`.
 2. Setup akun Super Admin produksi via CLI (simpan kredensial & TOTP secret HANYA di **Vaultwarden**).
 3. Pasang cron backup harian (`pg_dump` + `api_storage`) ke `manggavps /srv/backup/siap-sekolah/` + uji restore 1x.
 4. **Onboarding Pilot #1 (`pusakanusantara.sch.id`):**

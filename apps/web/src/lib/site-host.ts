@@ -6,7 +6,7 @@ const runtimeCfg: SiapRuntimeConfig =
 export const APP_DOMAIN = (
   runtimeCfg.appDomain ||
   (import.meta.env.VITE_APP_DOMAIN as string | undefined) ||
-  'siakad.sambastech.web.id'
+  'siapsekolah.sambastech.web.id'
 )
   .trim()
   .toLowerCase()
@@ -62,7 +62,7 @@ export function getSuspendedSchoolInfo(): { name: string; reason: string | null 
 
 /**
  * Primary / central SaaS host: ONLY the bare APP_DOMAIN, www.APP_DOMAIN, localhost, or raw IP.
- * Subdomains like `sman1.siakad.sambastech.web.id` or `sman1.localhost` are tenant school hosts!
+ * Subdomains like `sman1.siapsekolah.sambastech.web.id` or `sman1.localhost` are tenant school hosts!
  */
 export function isPrimaryHost(hostname: string = window.location.hostname): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, '');
@@ -92,7 +92,10 @@ export function extractSubdomainSlug(hostname: string = window.location.hostname
 
 export function schoolSubdomainUrl(slug: string, path = '/'): string {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname.endsWith('.localhost'))) {
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname.endsWith('.localhost'))
+  ) {
     const port = window.location.port ? `:${window.location.port}` : '';
     return `${window.location.protocol}//${slug}.localhost${port}${cleanPath}`;
   }

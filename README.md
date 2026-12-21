@@ -9,7 +9,7 @@ Platform SaaS SIAKAD multi-sekolah terpadu oleh **Sambastech** untuk SD, SMP, SM
 - **18 Modul Operasional Sekolah:** Data Sekolah (format Dapodik + impor/ekspor Excel), Keuangan & SPP, Tabungan Siswa, Absensi, Akademik & Rapor, Ujian Online (CBT), SPMB/PPDB, Website Sekolah (10 tema + custom domain `.sch.id`), Kepegawaian (HRIS), Surat Menyurat, Pelanggaran Siswa, Sekolah Aman, Jurnal 7 KAIH, Perpustakaan, Inventaris, Buku Tamu, E-Voting OSIS, PKL/Prakerin, Alumni, serta Portal Siswa & Orang Tua.
 - **Arsitektur SaaS Multi-Tenant Hardened:**
   - **PostgreSQL Row-Level Security (FORCE RLS)** pada seluruh 85 tabel tenant dengan role non-superuser `siap_app` + `SET LOCAL app.school_id`.
-  - **Wildcard Subdomain** (`slug.siakad.sambastech.web.id`) + **Custom Domain white-label** (`.sch.id`).
+  - **Wildcard Subdomain** (`slug.siapsekolah.sambastech.web.id`) + **Custom Domain white-label** (`.sch.id`).
   - **Panel Super Admin Terpisah:** Secret URL path, `noindex`, IP allowlist opsional, autentikasi terpisah wajib **2FA TOTP (RFC6238)**, impersonation 60 menit ber-audit, antrean Signup self-service + 1-klik auto-provision & trial, Paket Tier + kuota siswa + override modul, Invoice PDF/PPN + transfer manual (siap `usezeny.com`), WA Gateway Fonnte + DB-backed outbox queue, cron billing harian & auto-suspend, serta analitik MRR/ARR/Churn/Funnel.
 
 ## Pengembangan Lokal

@@ -128,7 +128,7 @@ export function SignupFormSection({
     <section id="daftar" className="scroll-mt-20 border-t border-slate-200 bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-4xl px-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1e3a8a]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#14377a]">
             Pendaftaran Sekolah
           </p>
           <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
@@ -146,7 +146,7 @@ export function SignupFormSection({
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="mt-8 rounded-xl border border-slate-200 bg-[#f8fafc] p-6 shadow-xs sm:p-8"
+            className="mt-8 rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 shadow-xs sm:p-8"
           >
             <input
               type="text"
@@ -236,7 +236,7 @@ export function SignupFormSection({
                 help={
                   <>
                     Pratinjau portal:{' '}
-                    <span className="font-mono font-semibold text-[#1e3a8a]">
+                    <span className="font-mono font-semibold text-[#14377a]">
                       {previewSlug}.{APP_DOMAIN}
                     </span>
                   </>
@@ -357,12 +357,12 @@ export function SignupFormSection({
                 Dengan mendaftar, sekolah menyetujui{' '}
                 <Link
                   to="/kebijakan-privasi"
-                  className="font-medium text-[#1e3a8a] hover:underline"
+                  className="font-medium text-[#14377a] hover:underline"
                 >
                   Kebijakan Privasi
                 </Link>{' '}
                 dan{' '}
-                <Link to="/syarat-ketentuan" className="font-medium text-[#1e3a8a] hover:underline">
+                <Link to="/syarat-ketentuan" className="font-medium text-[#14377a] hover:underline">
                   Syarat &amp; Ketentuan
                 </Link>{' '}
                 {BRAND.name}.
@@ -370,7 +370,7 @@ export function SignupFormSection({
               <button
                 type="submit"
                 disabled={mutation.isPending}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#1e3a8a] px-6 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#14377a] px-6 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {mutation.isPending ? (
                   <>

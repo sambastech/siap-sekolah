@@ -37,12 +37,12 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="flex w-full items-center justify-between gap-4 text-left text-base font-semibold text-slate-900 transition-colors hover:text-[#1e3a8a]"
+                    className="flex w-full items-center justify-between gap-4 text-left text-base font-semibold text-slate-900 transition-colors hover:text-[#14377a]"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
                       className={`size-5 shrink-0 text-slate-500 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#1e3a8a]' : ''
+                        isOpen ? 'rotate-180 text-[#14377a]' : ''
                       }`}
                       strokeWidth={1.75}
                       aria-hidden="true"

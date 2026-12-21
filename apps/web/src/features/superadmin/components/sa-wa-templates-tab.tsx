@@ -20,7 +20,7 @@ import { SaEmptyState, SaErrorAlert, SaStatusBadge, SaToggle } from './sa-ui';
 const SAMPLE_VARS: Record<string, string> = {
   school_name: 'SMAN 1 Nusantara',
   pic_name: 'Budi Santoso',
-  login_url: 'https://sman1.siakad.sambastech.web.id/login',
+  login_url: 'https://sman1.siapsekolah.sambastech.web.id/login',
   admin_email: 'admin@sman1.sch.id',
   temp_password: 'Siap#2026Abc',
   trial_ends_at: '2026-07-15',

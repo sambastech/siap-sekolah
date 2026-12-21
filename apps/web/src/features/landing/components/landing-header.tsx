@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { BRAND } from '@/lib/site-host';
 
-import { DEMO_URL } from '../landing-content';
+import { PILOT_SCHOOL_URL } from '../landing-content';
 
 export type LandingNavKey = 'home' | 'themes' | 'guide' | 'legal';
 
@@ -22,16 +22,16 @@ export function LandingHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinkClass = (isActive: boolean) =>
-    `inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${
+    `inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors ${
       isActive
-        ? 'bg-slate-100 font-semibold text-[#1e3a8a]'
+        ? 'bg-slate-100 font-semibold text-[#14377a]'
         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
   const mobileLinkClass = (isActive: boolean) =>
     `flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
       isActive
-        ? 'bg-[#1e3a8a]/8 font-semibold text-[#1e3a8a]'
+        ? 'bg-[#14377a]/8 font-semibold text-[#14377a]'
         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
@@ -52,7 +52,7 @@ export function LandingHeader({
           className="flex shrink-0 items-center gap-2.5"
           aria-label={`${BRAND.name}, beranda`}
         >
-          <span className="flex size-9 items-center justify-center rounded-lg bg-[#1e3a8a] text-white">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-[#14377a] text-white">
             <GraduationCap className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <span className="text-base font-bold tracking-tight whitespace-nowrap text-slate-900">
@@ -74,6 +74,9 @@ export function LandingHeader({
               Modul
             </Link>
           )}
+          <Link to="/tema" className={navLinkClass(active === 'themes')}>
+            Tema
+          </Link>
           {onAnchorClick ? (
             <a
               href="#paket"
@@ -88,12 +91,12 @@ export function LandingHeader({
             </Link>
           )}
           <a
-            href={DEMO_URL}
+            href={PILOT_SCHOOL_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={navLinkClass(false)}
           >
-            Demo
+            Contoh Live
           </a>
           <Link to="/panduan" className={navLinkClass(active === 'guide')}>
             Panduan
@@ -105,7 +108,7 @@ export function LandingHeader({
             <a
               href="#daftar"
               onClick={(e) => handleAnchor(e, 'daftar')}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#1e3a8a] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#14377a] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px"
             >
               Daftar Trial Gratis
             </a>
@@ -113,7 +116,7 @@ export function LandingHeader({
             <Link
               to="/#daftar"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#1e3a8a] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#14377a] px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-all hover:bg-[#1d4ed8] active:translate-y-px"
             >
               Daftar Trial Gratis
             </Link>
@@ -155,6 +158,13 @@ export function LandingHeader({
                 Modul
               </Link>
             )}
+            <Link
+              to="/tema"
+              onClick={() => setMobileOpen(false)}
+              className={mobileLinkClass(active === 'themes')}
+            >
+              Tema
+            </Link>
             {onAnchorClick ? (
               <a
                 href="#paket"
@@ -173,13 +183,13 @@ export function LandingHeader({
               </Link>
             )}
             <a
-              href={DEMO_URL}
+              href={PILOT_SCHOOL_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
               className={mobileLinkClass(false)}
             >
-              <span>Demo</span>
+              <span>Contoh Live</span>
               <ExternalLink
                 className="size-4 text-slate-400"
                 strokeWidth={1.75}
@@ -192,13 +202,6 @@ export function LandingHeader({
               className={mobileLinkClass(active === 'guide')}
             >
               Panduan
-            </Link>
-            <Link
-              to="/tema"
-              onClick={() => setMobileOpen(false)}
-              className={mobileLinkClass(active === 'themes')}
-            >
-              Galeri Tema
             </Link>
           </nav>
         </div>

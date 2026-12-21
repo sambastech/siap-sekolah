@@ -65,7 +65,7 @@ export async function seedCommunityExtra(ctx: DemoSeedContext): Promise<void> {
       postalCode: '40123',
       phone: '(022) 720-1234',
       email: 'info@smkcontoh.sch.id',
-      website: 'https://demo.siakad.sambastech.web.id',
+      website: 'https://demo.siapsekolah.sambastech.web.id',
       signCity: 'Kota Contoh',
       principalName: 'Drs. Hendra Wijaya, M.Pd.',
       principalNip: '198501122010011001',

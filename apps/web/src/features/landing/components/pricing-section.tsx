@@ -72,7 +72,7 @@ export function PricingSection({
               aria-pressed={billingCycle === 'MONTHLY'}
               className={`rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                 billingCycle === 'MONTHLY'
-                  ? 'bg-[#1e3a8a] text-white'
+                  ? 'bg-[#14377a] text-white'
                   : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
@@ -84,7 +84,7 @@ export function PricingSection({
               aria-pressed={billingCycle === 'YEARLY'}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                 billingCycle === 'YEARLY'
-                  ? 'bg-[#1e3a8a] text-white'
+                  ? 'bg-[#14377a] text-white'
                   : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
@@ -142,9 +142,9 @@ export function PricingSection({
               return (
                 <article
                   key={plan.code}
-                  className={`flex flex-col rounded-xl bg-white p-6 transition-shadow sm:p-7 ${
+                  className={`flex flex-col rounded-2xl bg-white p-6 transition-shadow sm:p-7 ${
                     isRecommended
-                      ? 'border-2 border-[#1e3a8a] shadow-md'
+                      ? 'border-2 border-[#14377a] shadow-md'
                       : 'border border-slate-200 shadow-xs hover:shadow-sm'
                   }`}
                 >
@@ -176,7 +176,7 @@ export function PricingSection({
                   <ul className="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm text-slate-700">
                     <li className="flex items-start gap-2.5">
                       <Users
-                        className="mt-0.5 size-4 shrink-0 text-[#1e3a8a]"
+                        className="mt-0.5 size-4 shrink-0 text-[#14377a]"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
@@ -188,7 +188,7 @@ export function PricingSection({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check
-                        className="mt-0.5 size-4 shrink-0 text-[#1e3a8a]"
+                        className="mt-0.5 size-4 shrink-0 text-[#14377a]"
                         strokeWidth={2}
                         aria-hidden="true"
                       />
@@ -196,7 +196,7 @@ export function PricingSection({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check
-                        className="mt-0.5 size-4 shrink-0 text-[#1e3a8a]"
+                        className="mt-0.5 size-4 shrink-0 text-[#14377a]"
                         strokeWidth={2}
                         aria-hidden="true"
                       />
@@ -208,7 +208,7 @@ export function PricingSection({
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check
-                        className="mt-0.5 size-4 shrink-0 text-[#1e3a8a]"
+                        className="mt-0.5 size-4 shrink-0 text-[#14377a]"
                         strokeWidth={2}
                         aria-hidden="true"
                       />
@@ -226,10 +226,10 @@ export function PricingSection({
                       onClick={() => onSelectPlan(plan)}
                       className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-all active:translate-y-px ${
                         isRecommended
-                          ? 'bg-[#1e3a8a] text-white shadow-xs hover:bg-[#1d4ed8]'
+                          ? 'bg-[#14377a] text-white shadow-xs hover:bg-[#1d4ed8]'
                           : isSelected
-                            ? 'border-2 border-[#1e3a8a] bg-[#1e3a8a]/5 text-[#1e3a8a] hover:bg-[#1e3a8a]/10'
-                            : 'border border-slate-300 bg-white text-slate-900 hover:border-[#1e3a8a] hover:text-[#1e3a8a]'
+                            ? 'border-2 border-[#14377a] bg-[#14377a]/5 text-[#14377a] hover:bg-[#14377a]/10'
+                            : 'border border-slate-300 bg-white text-slate-900 hover:border-[#14377a] hover:text-[#14377a]'
                       }`}
                     >
                       <span>
@@ -244,9 +244,9 @@ export function PricingSection({
           </div>
         )}
 
-        <div className="mt-8 flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-8 flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#1e3a8a]/8 text-[#1e3a8a]">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#14377a]/8 text-[#14377a]">
               <Globe className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="max-w-2xl">
@@ -263,7 +263,7 @@ export function PricingSection({
           <button
             type="button"
             onClick={onRequestDomainHelp}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold whitespace-nowrap text-slate-900 transition-all hover:border-[#1e3a8a] hover:text-[#1e3a8a] active:translate-y-px"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold whitespace-nowrap text-slate-900 transition-all hover:border-[#14377a] hover:text-[#14377a] active:translate-y-px"
           >
             <span>Ajukan Bantuan Domain</span>
             <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />

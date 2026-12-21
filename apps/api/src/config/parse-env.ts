@@ -10,7 +10,7 @@ const envSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   PLATFORM_ADMIN_EMAILS: z.string().optional().default(''),
   GEOCODER_URL: z.url().default('https://nominatim.openstreetmap.org/search'),
-  PUBLIC_APP_DOMAIN: z.string().trim().toLowerCase().default('siakad.sambastech.web.id'),
+  PUBLIC_APP_DOMAIN: z.string().trim().toLowerCase().default('siapsekolah.sambastech.web.id'),
   SUPERADMIN_PATH: z
     .string()
     .trim()

@@ -50,7 +50,7 @@ export function extractSubdomainSlug(
 
 /**
  * True ONLY for the central SaaS host (bare APP_DOMAIN, www.APP_DOMAIN, bare localhost, or raw IP).
- * Subdomains like `sman1.siakad.sambastech.web.id` or `sman1.localhost` return FALSE.
+ * Subdomains like `sman1.siapsekolah.sambastech.web.id` or `sman1.localhost` return FALSE.
  */
 export function isPrimaryAppHost(
   rawHost: string,

@@ -123,7 +123,7 @@ export function CommunityThemeBrowser({
           />
         </div>
         <a
-          href="https://siakad.sambastech.web.id/tema"
+          href="https://siapsekolah.sambastech.web.id/tema"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
